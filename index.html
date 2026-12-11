@@ -8,8 +8,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Perfect Timing">
 <meta name="theme-color" content="#ddd1b8">
-<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box}body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box}body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
 <title>Perfect Timing</title>
+<meta name="claude:search" content="Perfect Timing is a party trivia game for a phone left in the middle of the table. A number counts up from zero and players hit a big red button the moment it reaches the answer to a numeric trivia question. Ten rounds, emoji avatars, and a bullseye scores double. It looks like 1970s lab apparatus: a red button on enamel-coloured panels with label tape. Also a count-up quiz, a buzzer game, a guess-the-number trivia game.">
+<meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" data-face="anybody" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&family=Martian+Mono:wdth,wght@75..112.5,100..800&display=swap">
@@ -18,7 +20,8 @@
    every round: teal, mustard, sky, brown, avocado, putty. Legends are printed on the panel in the ink that goes with
    it, keys are caps with an edge, and anything the machine has to tell you is punched onto black label tape. A result
    comes out as a paper slip with the answer on a counter. A win lights the table green, a bullseye is a red-and-cream
-   target, too late is solid red. Sheets you read are paper. The typeface is a setting while we try a few. */
+   target, too late is solid red. Sheets you read are paper. The typeface is a setting while we try a few. So is a buzzer
+   each: small red caps planted wherever people sit, around a counter in the middle of the panel. */
 :root{
   --red:#e1261c; --red-edge:#9b130c; --red-dim:#8c1912;   /* the button: always red */
   --cream:#fbf3e1;                    /* the legend on the button, the letters on label tape */
@@ -143,6 +146,51 @@ p{margin:0}
 .under{flex:0 0 auto;min-height:42px}
 @keyframes shake{10%,90%{transform:translate(-2px,1px)}20%,80%{transform:translate(4px,-2px)}30%,50%,70%{transform:translate(-7px,3px)}40%,60%{transform:translate(7px,-3px)}}
 
+/* ---------- a buzzer each: small red caps planted wherever people sit, around a hub that holds the question and a counter ---------- */
+#spots{position:absolute;inset:0;z-index:3;pointer-events:none;--D:112px}
+#probe{position:absolute;left:0;top:0;visibility:hidden;pointer-events:none;margin:0 env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px)}   /* never seen: measures the round tape and the phone's side insets */
+.spot{--c:calc(var(--D)*.075);--lift:calc(var(--D)*.055);position:absolute;width:var(--D);height:var(--D);margin:calc(var(--D)/-2) 0 0 calc(var(--D)/-2);border-radius:50%;
+  background:var(--collar);display:grid;place-items:center;transition:left .3s var(--ease),top .3s var(--ease);
+  box-shadow:inset 0 2px 0 rgba(0,0,0,.5),0 2px 0 rgba(255,255,255,.18),0 8px 14px -7px rgba(0,0,0,.45)}
+.spot.fresh{animation:land .4s var(--spring) both}
+.spot.nope{animation:shake .4s linear}
+@keyframes land{from{transform:scale(0)}}
+.spot .cap{width:calc(var(--D) - 2*var(--c));height:calc(var(--D) - 2*var(--c));border-radius:50%;background:var(--red);display:grid;place-items:center;
+  transform:translateY(calc(var(--lift)*-1));
+  box-shadow:0 var(--lift) 0 var(--red-edge),0 calc(var(--lift) + 4px) 8px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.26);
+  transition:transform .06s ease,box-shadow .06s ease,background .12s}
+.spot.down .cap,.spot.locked .cap{transform:translateY(-1px);box-shadow:0 1px 0 var(--red-edge),0 3px 5px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.18)}
+.spot.locked .cap{background:var(--red-dim)}
+/* the label on a cap: its owner's emoji, turned to face them, or the seconds left while the buzzer is locked */
+.spot .lab{width:64%;height:64%;border-radius:50%;background:var(--cream);color:var(--ink);display:grid;place-items:center;box-shadow:inset 0 2px 0 rgba(0,0,0,.14);transition:background .12s}
+.spot .lab>*{grid-area:1/1;transform:rotate(var(--ang,0deg))}
+.spot .e{font-size:calc(var(--D)*.34);line-height:1}
+.spot .n{display:none;font-family:var(--f-num);font-weight:var(--w-num);font-stretch:var(--s-num);font-size:calc(var(--D)*.4);line-height:1}
+.spot.locked .lab{background:#cfc5b0}
+.spot.locked .e{display:none}
+.spot.locked .n{display:block}
+.spot .aim{position:absolute;inset:0;transform:rotate(var(--ang,0deg))}
+.spot .flag{position:absolute;left:50%;bottom:calc(100% - 4px);transform:translateX(-50%) rotate(-3deg) scale(.5);opacity:0;transition:transform .25s var(--spring),opacity .1s}
+.spot.early .flag{transform:translateX(-50%) rotate(-3deg) scale(1);opacity:1}
+/* the hub: the middle of the panel, kept clear of buzzers. Before the game it says what to do; in a round it holds the question and the counter */
+#screen-seats,#screen-round.own{padding:0;overflow:hidden;touch-action:none}
+#screen-seats>.col,#screen-round.own>.col.fill{position:absolute;left:var(--hub-x,50%);top:var(--hub-y,24%);width:var(--hub-w,calc(100% - 40px));height:var(--hub-h,52%);margin:0;transform:translateX(-50%);
+  display:flex;flex-direction:column;flex:none;align-items:center;justify-content:center;text-align:center;gap:14px}
+#screen-seats>.col{gap:18px}
+@media (max-height:350px){#screen-seats>.col{gap:10px}}
+#hubframe{position:absolute;left:var(--hub-x,50%);top:var(--frame-y,24%);width:calc(var(--band-w,100%) - 16px);height:var(--frame-h,52%);transform:translateX(-50%);border-radius:24px;pointer-events:none;
+  box-shadow:inset 0 0 0 2px rgba(128,128,128,.3);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--fg) 20%,transparent)}
+#hubframe.nope{animation:nope .45s var(--ease)}
+@keyframes nope{0%{box-shadow:inset 0 0 0 3px var(--red)}25%{transform:translateX(calc(-50% - 6px))}60%{transform:translateX(calc(-50% + 5px))}100%{transform:translateX(-50%)}}
+#screen-round.own .arena,#screen-round.own .scores,#screen-round:not(.own) .counter,#screen-round:not(.own) #startBtn{display:none}
+#screen-round.own .under{justify-content:center}
+/* a phone on its side: buzzers have the short edges to themselves, so the round tape and the keys move in onto the hub while a buzzer screen is up */
+#corner{transition:left .3s var(--ease)}
+#ctrl{transition:right .3s var(--ease)}
+#stage.hubbed.side #corner{left:calc(var(--hub-l,0px) + 18px)}
+#stage.hubbed.side #ctrl{right:calc(var(--hub-r,0px) + 18px)}
+.counter{display:flex;justify-content:center;max-width:100%}
+
 /* ---------- the review: the machine prints a slip. The answer on a counter, then where you tapped, then the note ---------- */
 .block{display:flex;flex-direction:column;gap:12px}
 .slip{--ground:var(--paper);--fg:var(--ink);position:relative;display:flex;flex-direction:column;gap:12px;padding:30px 18px 18px;margin:8px 0 6px;
@@ -174,6 +222,12 @@ p{margin:0}
 .pbtn b{font-family:var(--f-num);font-weight:var(--w-num);font-stretch:var(--s-num);font-size:24px;line-height:1}
 .pbtn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--side)}
 .pbtn:disabled{cursor:default;transform:none;background:transparent;color:var(--fg);box-shadow:inset 0 0 0 2px var(--fg);margin-bottom:0}
+/* with a buzzer each the faces are only a scoreboard, smaller, with the one who buzzed in filled */
+.who.own{gap:8px}
+.who.own .pbtn{width:56px;height:76px;border-radius:14px;padding-top:4px}
+.who.own .pbtn .e{font-size:31px}
+.who.own .pbtn b{font-size:20px}
+.pbtn.won:disabled{background:var(--fg);color:var(--ground);box-shadow:none;animation:enter .45s .25s var(--spring) both}
 /* handing someone their avatar */
 .plate{display:flex;align-items:center;gap:16px;animation:enter .45s var(--spring) both}
 .plate .e{font-size:clamp(84px,26vw,120px);line-height:1;flex:0 0 auto}
@@ -201,6 +255,7 @@ p{margin:0}
 #late{--ground:var(--red);--fg:var(--cream)}
 .tk{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:18px;width:min(600px,100%)}
 .word{font-size:72px;line-height:.94;text-wrap:balance;animation:enter .5s .12s var(--spring) both}
+.celeWho{font-size:clamp(64px,21vmin,120px);line-height:1;animation:enter .5s .04s var(--spring) both}
 .tk .answer{align-items:center;animation:enter .5s .22s var(--spring) both}
 #celeChip{animation:enter .5s .3s var(--spring) both,nudge 1.1s .85s ease-in-out infinite}
 .ring{display:none}
@@ -271,6 +326,11 @@ textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}
   #screen-round .question{grid-column:1;grid-row:2;align-self:center;font-size:calc(var(--z-ask)*clamp(22px,8vh,38px))}
   #screen-round .arena{grid-column:2;grid-row:1/-1;padding-block:0}
   #screen-round .under{grid-column:1;grid-row:3;justify-content:flex-start}
+  .tk{gap:10px}
+  .celeWho{font-size:clamp(40px,13vmin,60px)}
+  #screen-result>.col{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);column-gap:22px;width:min(980px,100%)}
+  #screen-result .slip{align-self:start}
+  .plate .e{font-size:clamp(56px,19vh,96px)}
 }
 
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -280,10 +340,14 @@ textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 <div id="stage">
   <div class="tape" id="corner"></div>
   <div id="ctrl">
+    <button class="cbtn" id="backBtn" type="button" aria-label="Back to the title" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none"/></svg></button>
     <button class="cbtn" id="pauseBtn" type="button" aria-label="Pause" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><rect x="6.2" y="5" width="3.6" height="14" rx="1"/><rect x="14.2" y="5" width="3.6" height="14" rx="1"/></svg></button>
     <button class="cbtn" id="settingsBtn" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 8h8.5M19.5 8h.5M4 16h.5M11.5 16H20" fill="none"/><circle cx="16" cy="8" r="2.6" fill="none"/><circle cx="8" cy="16" r="2.6" fill="none"/></svg></button>
     <button class="cbtn" id="helpBtn" type="button" aria-label="How to play">?</button>
   </div>
+
+  <div id="spots" hidden></div>
+  <div class="tape" id="probe" aria-hidden="true">Round 10/10</div>
 
   <!-- TITLE -->
   <section class="screen" id="screen-start">
@@ -293,11 +357,24 @@ textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}
     </div>
   </section>
 
+  <!-- BUZZERS: with "a buzzer each" on, everyone plants their own before the game -->
+  <section class="screen" id="screen-seats" hidden>
+    <div id="hubframe"></div>
+    <div class="col">
+      <div class="tape" id="seatsTape">Buzzers</div>
+      <div class="title2">Put a finger down where you sit.</div>
+      <p class="line dim" style="max-width:30ch">Everyone gets a buzzer of their own. Touch yours again to take it away.</p>
+      <div class="row"><button class="pill" id="seatsGo" type="button" hidden>Start</button><button class="pill ghost" id="seatsClear" type="button" hidden>Clear</button></div>
+    </div>
+  </section>
+
   <!-- ROUND -->
   <section class="screen" id="screen-round" hidden>
     <div class="col fill">
       <div class="scores" hidden></div>
       <p class="question" id="qText"></p>
+      <div class="counter" id="counter" hidden><span class="readout" id="count" aria-live="off">0</span></div>
+      <button class="pill" id="startBtn" type="button" hidden>Start</button>
       <div class="arena">
         <div class="tape lg red" id="early" aria-live="assertive">Too early</div>
         <div class="well" id="well"><button class="big" id="bigBtn" type="button" aria-label="Tap when the number reaches the answer"><span class="num is-label" id="num">Start</span></button></div>
@@ -349,6 +426,7 @@ textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}
     <div class="ring"></div><div class="ring r2"></div><div class="ring r3"></div>
     <div class="tk">
       <div class="eyebrow" id="celeEyebrow">Round 1 of 10</div>
+      <div class="celeWho" id="celeWho" hidden></div>
       <div class="word" id="celeTitle">You got it!</div>
       <div class="answer"><span class="readout" id="celeNum">23</span><span class="eyebrow" id="celeUnit">seconds</span></div>
       <div class="tape lg" id="celeChip" hidden>Double points</div>
@@ -366,11 +444,11 @@ textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}
       <h2>How to play</h2>
       <ol class="steps">
         <li><b id="rule1b">Read fast.</b><span id="rule1">A question comes up and the number starts climbing right away.</span></li>
-        <li><b>Tap at the answer, or just past it.</b><span>The first person to do it wins the round.</span></li>
+        <li><b id="rule2b">Tap at the answer, or just past it.</b><span>The first person to do it wins the round.</span></li>
         <li><b>Bullseye.</b><span>Tap within a second and a half of the exact number and the round is worth double.</span></li>
-        <li><b>Too early?</b><span>The button says so and keeps counting. Try again.</span></li>
+        <li><b>Too early?</b><span id="rule4">The button says so and keeps counting. Try again.</span></li>
         <li><b>Don't sit on it.</b><span>If the count gets to double the answer, the round is dead and nobody scores. Every round gets at least ten seconds.</span></li>
-        <li><b>Win.</b><span>Winners get an emoji. Most points after ten rounds takes it.</span></li>
+        <li><b>Win.</b><span id="rule6">Winners get an emoji. Most points after ten rounds takes it.</span></li>
       </ol>
       <button class="pill" type="button" data-close="rules">Got it</button>
     </div>
@@ -380,6 +458,13 @@ textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}
     <button class="cbtn x" type="button" data-close="settings" aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none"/></svg></button>
     <div class="col">
       <h2>Settings</h2>
+      <div class="group">
+        <div class="eyebrow">Buzzers</div>
+        <div class="opts">
+          <button class="opt" id="buzzShared" type="button"><span class="t">One big button</span><span class="d">Everyone goes for the same button. After a win, tap who got it.</span></button>
+          <button class="opt" id="buzzOwn" type="button"><span class="t">A buzzer each</span><span class="d">Before the game, everyone puts a finger down to make their own. Buzz too early and yours locks for 5 seconds.</span></button>
+        </div>
+      </div>
       <div class="group">
         <div class="eyebrow">Typeface · trying a few</div>
         <div class="opts" id="faceOpts"></div>
@@ -458,6 +543,7 @@ textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}
   const EARLY_LOCK_MS = 250;
   const EARLY_SHOW_MS = 700;
   const LATE_SHOW_MS = 1200;    // how long "Too late" holds the screen
+  const LOCKOUT_MS = 5000;      // a buzzer each: buzz too early and yours is locked for this long
 
   // question | answer | unit | note. An entry with {m, i} has a metric and an imperial version.
   const DEFAULT_DECK = [
@@ -942,7 +1028,7 @@ textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}
   }
 
   // ───────────── state ─────────────
-  const state = { seen: [],
+  const state = { seen: [], own: false, winner: -1,
     phase: 'start', round: 0, total: ROUNDS, questions: [], players: [], pool: [],
     tooEarly: 0, unclaimed: 0, dead: 0, bullseyes: 0, current: null, pts: 1, after: 0, bullseye: false, celeTimer: 0, celeSkipAt: 0,
     paused: false, pausedPhase: '', pausedAt: 0, quitTimer: 0,
@@ -979,6 +1065,12 @@ textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}
         wipeTimer = setTimeout(() => { prev.hidden = true; prev.style.zIndex = ''; next.style.zIndex = ''; next.classList.remove('wipe'); }, 540);
       }
     }
+    // the buzzers sit above the panels: they stay put from one buzzer screen to the next, and arrive with the wipe from any other
+    const spots = $('spots'), want = name === 'seats' || (name === 'round' && state.own);
+    spots.classList.remove('wipe');
+    if (want && spots.hidden && prev !== next && !instant && !reduceMotion) { origin(spots, tapX, tapY); spots.hidden = false; void spots.offsetWidth; spots.classList.add('wipe'); }
+    spots.hidden = !want;
+    $('stage').classList.toggle('hubbed', want);
     cur = name;
     setPair(pair);
     const inGame = name === 'round' || name === 'result';
@@ -986,6 +1078,7 @@ textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}
     $('pauseBtn').hidden = !inGame;
     $('settingsBtn').hidden = name !== 'start';
     $('helpBtn').hidden = name !== 'start';
+    $('backBtn').hidden = name !== 'seats';
   }
   const roundPair = () => ROUND_PAIRS[(Math.max(1, state.round) - 1) % ROUND_PAIRS.length];
 
@@ -1115,19 +1208,23 @@ textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}
     $('num').style.fontSize = Math.max(22, Math.floor(size)) + 'px';
   }
   function setNum(s) {
+    if (state.own) { setCount(s); return; }                      // a buzzer each: the count is on the counter in the hub, not on the button
     let h = ''; for (const ch of s) h += ch === ',' ? '<b class="c">,</b>' : '<b class="d">' + ch + '</b>';
     $('num').innerHTML = h;
     fitNum(s);
   }
   // A number on the counter: one cell per digit, sized to the width it has. Long numbers get slimmer cells.
-  function fitReadout(el, s, maxPx, avail) {
-    let h = '', nd = 0, nc = 0;
-    for (const ch of s) { if (ch === ',' || ch === '.') { h += '<b class="c">' + ch + '</b>'; nc++; } else { h += '<b class="d">' + ch + '</b>'; nd++; } }
+  const cellsOf = (s) => { let h = ''; for (const ch of s) h += (ch === ',' || ch === '.') ? '<b class="c">' + ch + '</b>' : '<b class="d">' + ch + '</b>'; return h; };
+  function cellEm(s) {
+    let nd = 0, nc = 0; for (const ch of s) { if (ch === ',' || ch === '.') nc++; else nd++; }
     const long = nd > 7;
-    el.classList.toggle('long', long);
-    el.innerHTML = h;
-    const em = nd * (M.dw + (long ? 0.07 : 0.2)) + nc * (M.cw - (long ? 0.08 : 0.06)) + (nd + nc - 1) * (long ? 0.028 : 0.055);
-    el.style.fontSize = Math.max(20, Math.floor(Math.min(maxPx, avail / em))) + 'px';
+    return { long, em: nd * (M.dw + (long ? 0.07 : 0.2)) + nc * (M.cw - (long ? 0.08 : 0.06)) + (nd + nc - 1) * (long ? 0.028 : 0.055) };
+  }
+  function fitReadout(el, s, maxPx, avail) {
+    const c = cellEm(s);
+    el.classList.toggle('long', c.long);
+    el.innerHTML = cellsOf(s);
+    el.style.fontSize = Math.max(20, Math.floor(Math.min(maxPx, avail / c.em))) + 'px';
   }
   // A headline that may wrap between words, sized so its longest word fits.
   function fitWord(el, text, maxPx, avail) {
@@ -1143,7 +1240,8 @@ textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}
   }
   function refit() {
     measure(); fitMark();
-    if (state.phase === 'counting') { state.lastLen = 0; fitNum(fmt(state.displayed)); }
+    if (cur === 'seats' || (cur === 'round' && state.own)) { layoutOwn(); fitHub(); }
+    if (state.phase === 'counting') { state.lastLen = 0; setNum(fmt(state.displayed)); }
     if (state.phase === 'result' && state.current) fitReadout($('resAnswerNum'), num(state.current[1]), answerMax(), slipWidth());
   }
   // The edge of a key: its face colour a step darker, or for a dark face a step lighter.
@@ -1153,12 +1251,243 @@ textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}
     return '#' + c.map(v => Math.round(dark ? v + (255 - v) * 0.27 : v * 0.7).toString(16).padStart(2, '0')).join('');
   }
 
+  // ───────────── a buzzer each ─────────────
+  // A setting. Before the game everyone puts a finger down and gets a small red buzzer of their own, wherever they sit.
+  // The middle of the panel (the hub) stays clear for the question and a counter, and buzzers go around it. The game then
+  // knows who buzzed, so nobody has to say, and a buzz that comes too early locks that one buzzer for LOCKOUT_MS.
+  let ownBuzzers = store.get('notyet.buzzers', 'shared') === 'own';
+  const seats = [];                 // one per buzzer: where it sits (as a share of the screen, and in px), whose it is, and until when it is locked
+  let seatPool = [];
+  const held = new Map();           // pointer id → the buzzer that finger is holding down
+  let lastD = 112;                  // a buzzer's diameter as last laid out, for telling which one a finger is on
+
+  // Where things go. A buzzer's centre has to stay clear of the hub, of the corner keys, of the screen's edges and of anything of the phone's own
+  // (a notch, a system bar) that comes in from the sides.
+  function geo() {
+    const st = $('stage'), W = st.clientWidth, H = st.clientHeight, pr = getComputedStyle($('probe'));
+    const L = parseFloat(pr.marginLeft) || 0, R = parseFloat(pr.marginRight) || 0, Wu = W - L - R;
+    const D = Math.round(Math.max(96, Math.min(128, Math.min(Wu, H) * 0.29)));      // a buzzer across, housing included
+    const strip = D + 20;
+    let top = 70 + D + 16, bot = strip, hubH = H - top - bot, side = false;         // a strip of buzzers above the hub (clear of the corner keys) and one below
+    if (hubH > 470) { top += (hubH - 470) / 2; bot += (hubH - 470) / 2; hubH = 470; }
+    let hubW = Wu;
+    if ((Wu - 600) / 2 >= strip) hubW = 600;                                         // a wide screen: the hub doesn't need it all, so the sides open up too
+    // a phone on its side: strips left and right instead. The hub is the full height, and the round tape and the keys come in from the corners to sit on it
+    if (hubH < 250 && (Wu - 2 * strip) * H > Wu * hubH) { side = true; top = 0; hubH = H; hubW = Math.min(600, Wu - 2 * strip); }
+    const x0 = L + (Wu - hubW) / 2;
+    return { W, H, D, L, R, side, x0, x1: x0 + hubW, y0: top, y1: top + hubH, pad: side ? 54 : 0, tape: $('probe').offsetWidth };
+  }
+  // The boxes a buzzer's centre may not be in: the hub grown by a buzzer's radius, and the two top corners where the round tape and the keys sit.
+  function keepOuts(g) {
+    const r = g.D / 2, p = r + 6, k = r * 0.9, hub = [g.x0 - p, g.y0 - p, g.x1 + p, g.y1 + p];
+    if (g.side) return [hub];
+    return [hub, [-1e5, -1e5, Math.max(20, g.L) + g.tape + 6 + k, 66 + k], [g.W - Math.max(16, g.R) - 58 - k, -1e5, 1e5, 74 + k]];
+  }
+  // The same rules as things to do to a point: is it in the clear, and if not, move it to the nearest place that is.
+  function fence(g) {
+    const m = g.D / 2 + 8, boxes = keepOuts(g), cl = (v, a, b) => Math.max(a, Math.min(b, v));
+    const inBox = (b, x, y) => x > b[0] && x < b[2] && y > b[1] && y < b[3];
+    const onScreen = (x, y) => x >= m + g.L && x <= g.W - m - g.R && y >= m && y <= g.H - m;
+    const pin = (p) => { p.x = cl(p.x, m + g.L, g.W - m - g.R); p.y = cl(p.y, m, g.H - m); };
+    return {
+      pin, free: (p) => onScreen(p.x, p.y) && !boxes.some(b => inBox(b, p.x, p.y)),
+      clear(p) {                                                                     // onto the screen, and out of a box by its nearest side. false if a box leaves it nowhere to go
+        pin(p);
+        for (const b of boxes) if (inBox(b, p.x, p.y)) {
+          const out = [[b[0], p.y], [b[2], p.y], [p.x, b[1]], [p.x, b[3]]].filter(o => onScreen(o[0], o[1]))
+            .sort((u, v) => Math.hypot(u[0] - p.x, u[1] - p.y) - Math.hypot(v[0] - p.x, v[1] - p.y))[0];
+          if (!out) return false;
+          p.x = out[0]; p.y = out[1];
+        }
+        return true;
+      }
+    };
+  }
+  // A finger rarely lands on a perfect spot. Rather than refuse it, the buzzer slides to the nearest place it fits:
+  // out of the hub, off its neighbours, inside the screen. null when there is no room there as things stand.
+  function settle(x, y, g, others) {
+    const f = fence(g), gap = g.D + 10, p = { x, y };
+    for (let i = 0; i < 24; i++) {
+      if (!f.clear(p)) return null;
+      for (const o of others) {
+        const d = Math.hypot(p.x - o.x, p.y - o.y);
+        if (d < gap) { const a = d > 1 ? Math.atan2(p.y - o.y, p.x - o.x) : Math.atan2(p.y - g.H / 2, p.x - g.W / 2); p.x = o.x + Math.cos(a) * gap; p.y = o.y + Math.sin(a) * gap; }
+      }
+    }
+    f.pin(p);
+    if (!f.free(p) || others.some(o => Math.hypot(p.x - o.x, p.y - o.y) < g.D + 2)) return null;
+    return p;
+  }
+  // When that fails, the buzzers shuffle up: every one pushes off its neighbours, inside the fence, until they all fit.
+  // Takes the points where they are and returns where they end up, or null if between them they can't make the room.
+  function shuffleUp(from, g) {
+    const f = fence(g), gap = g.D + 10, pts = from.map(o => ({ x: o.x, y: o.y }));
+    for (const p of pts) if (!f.clear(p)) return null;
+    for (let i = 0; i < 160; i++) {
+      let quiet = true;
+      for (let a = 0; a < pts.length; a++) for (let b = a + 1; b < pts.length; b++) {
+        const p = pts[a], q = pts[b];
+        let dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy);
+        if (d >= gap - 0.5) continue;
+        if (d < 1) { dx = a % 2 ? 1 : -1; dy = 0.3; d = Math.hypot(dx, dy); }
+        const push = (gap - d) / 2 / d;
+        p.x -= dx * push; p.y -= dy * push; q.x += dx * push; q.y += dy * push; quiet = false;
+      }
+      for (const p of pts) if (!f.clear(p)) return null;
+      if (quiet) break;
+    }
+    for (let a = 0; a < pts.length; a++) {
+      if (!f.free(pts[a])) return null;
+      for (let b = a + 1; b < pts.length; b++) if (Math.hypot(pts[a].x - pts[b].x, pts[a].y - pts[b].y) < g.D + 2) return null;
+    }
+    return pts;
+  }
+  function seatAt(x, y, reach) {
+    let best = null, bd = reach * reach;
+    for (const s of seats) { const d = (s.x - x) ** 2 + (s.y - y) ** 2; if (d < bd) { bd = d; best = s; } }
+    return best;
+  }
+  function seatEl(s) {
+    const el = document.createElement('div'); el.className = 'spot fresh';
+    el.innerHTML = '<div class="cap"><div class="lab"><span class="e"></span><b class="n"></b></div></div><div class="aim"><div class="tape red flag">Too early</div></div>';
+    el.querySelector('.e').textContent = s.e;
+    el.addEventListener('animationend', (e) => { if (e.animationName === 'land') el.classList.remove('fresh'); if (e.animationName === 'shake') el.classList.remove('nope'); });
+    return el;
+  }
+  // Put every buzzer on the panel where it belongs, its label turned to face its own seat.
+  function placeSeats(g) {
+    const layer = $('spots');
+    layer.style.setProperty('--D', g.D + 'px');
+    lastD = g.D;
+    for (const s of seats) {
+      if (!s.el) s.el = seatEl(s);
+      if (s.el.parentNode !== layer) layer.appendChild(s.el);
+      s.el.style.left = s.x + 'px'; s.el.style.top = s.y + 'px';
+      s.el.style.setProperty('--ang', (Math.atan2(s.y - g.H / 2, s.x - g.W / 2) * 180 / Math.PI - 90).toFixed(1) + 'deg');
+    }
+    for (const el of Array.from(layer.children)) if (!seats.some(s => s.el === el)) el.remove();
+  }
+  // Size the hub for this screen and put the buzzers around it. A buzzer keeps its place as a share of the screen,
+  // and if the screen has changed shape since it was planted they all find their feet again.
+  function layoutOwn() {
+    const g = geo(), stage = $('stage'), st = stage.style, bw = g.x1 - g.x0, cl = (v, a, b) => Math.max(a, Math.min(b, v));
+    st.setProperty('--hub-x', (g.x0 + g.x1) / 2 + 'px'); st.setProperty('--hub-w', Math.min(560, bw - 40) + 'px'); st.setProperty('--band-w', bw + 'px');
+    st.setProperty('--hub-y', (g.y0 + 8 + g.pad) + 'px'); st.setProperty('--hub-h', (g.y1 - g.y0 - 16 - g.pad) + 'px');
+    st.setProperty('--frame-y', (g.y0 + 6) + 'px'); st.setProperty('--frame-h', (g.y1 - g.y0 - 12) + 'px');
+    st.setProperty('--hub-l', g.x0 + 'px'); st.setProperty('--hub-r', (g.W - g.x1) + 'px');
+    stage.classList.toggle('side', g.side);
+    const want = seats.map(s => ({ x: s.fx * g.W, y: s.fy * g.H }));
+    let at = [];
+    for (const w of want) { const p = settle(w.x, w.y, g, at); if (!p) { at = null; break; } at.push(p); }
+    if (!at) at = shuffleUp(want, g);
+    if (!at) { at = []; for (const w of want) at.push(settle(w.x, w.y, g, at) || { x: cl(w.x, g.D / 2, g.W - g.D / 2), y: cl(w.y, g.D / 2, g.H - g.D / 2) }); }   // more buzzers than this screen holds: they overlap, and still work
+    seats.forEach((s, i) => { s.x = at[i].x; s.y = at[i].y; });
+    placeSeats(g);
+  }
+
+  // Before the game: a finger down anywhere plants a buzzer there; a finger on a buzzer takes it away again.
+  function openSeats() {
+    state.phase = 'seats'; state.round = 0; state.own = false;
+    sound.unlock();
+    show('seats', HOME);
+    layoutOwn(); clearLocks(); paintSeats();
+  }
+  function paintSeats() {
+    const n = seats.length;
+    $('seatsTape').textContent = n ? n + (n === 1 ? ' buzzer' : ' buzzers') : 'Buzzers';
+    $('seatsGo').hidden = !n; $('seatsClear').hidden = !n;
+  }
+  function plant(x, y) {
+    const g = geo(), on = seatAt(x, y, g.D / 2);
+    if (on) { seats.splice(seats.indexOf(on), 1); if (on.el) on.el.remove(); sound.tick(); paintSeats(); return; }
+    let p = null, all = null;
+    if (seats.length < EMOJI.length) {
+      p = settle(x, y, g, seats);
+      if (!p && (all = shuffleUp(seats.concat({ x, y }), g))) p = all.pop();          // no room there as things stand: the others shuffle up, if they can
+    }
+    if (!p) {                                                                        // no room at all: the hub's outline says so
+      const f = $('hubframe'); f.classList.remove('nope'); void f.offsetWidth; f.classList.add('nope');
+      vibrate([30, 30, 30]); return;
+    }
+    if (all) seats.forEach((s, i) => { s.x = all[i].x; s.y = all[i].y; s.fx = s.x / g.W; s.fy = s.y / g.H; });
+    if (!seatPool.length) seatPool = shuffle(EMOJI);
+    const used = seats.map(s => s.e);
+    seats.push({ fx: p.x / g.W, fy: p.y / g.H, x: p.x, y: p.y, e: seatPool.find(e => !used.includes(e)), el: null, lockUntil: 0, shown: 0, flagTimer: 0 });
+    placeSeats(g); paintSeats();
+    sound.click(); vibrate(12);
+  }
+  function clearSeats() { seats.length = 0; placeSeats(geo()); paintSeats(); }
+
+  // In a round: the first buzzer pressed at or past the answer takes it. One pressed too early is locked out for a while, and only that one.
+  function press(s, pid) {
+    held.set(pid, s); s.el.classList.add('down');
+    buzz(s);
+  }
+  function release(pid) {
+    const s = held.get(pid); if (!s) return;
+    held.delete(pid); if (s.el) s.el.classList.remove('down');
+  }
+  function buzz(s) {
+    const now = performance.now();
+    if (state.phase !== 'counting' || state.paused || now < state.lockUntil) return;
+    if (s.lockUntil) { s.el.classList.remove('nope'); void s.el.offsetWidth; s.el.classList.add('nope'); return; }
+    const a = state.current[1], elapsed = (now - state.t0) / 1000;
+    if (Math.floor(elapsed * state.rate) >= a) { state.winner = seats.indexOf(s); correct(elapsed - a / state.rate); }
+    else lockOut(s, now);
+  }
+  function lockOut(s, now) {
+    state.tooEarly++;
+    s.lockUntil = now + LOCKOUT_MS; s.shown = 0;
+    sound.buzz(); vibrate(60);
+    s.el.classList.add('locked', 'early');
+    clearTimeout(s.flagTimer); s.flagTimer = setTimeout(() => { if (s.el) s.el.classList.remove('early'); }, 1100);
+    tickLocks(now);
+  }
+  // Runs with the count: each locked buzzer shows the seconds it has left, and comes back up when they run out.
+  function tickLocks(now) {
+    for (const s of seats) {
+      if (!s.lockUntil) continue;
+      const left = s.lockUntil - now;
+      if (left <= 0) { s.lockUntil = 0; s.shown = 0; s.el.classList.remove('locked', 'early', 'nope'); sound.click(); continue; }
+      const n = Math.ceil(left / 1000);
+      if (n !== s.shown) { s.shown = n; s.el.querySelector('.n').textContent = n; }
+    }
+  }
+  function clearLocks() {
+    held.clear();
+    for (const s of seats) { s.lockUntil = 0; s.shown = 0; clearTimeout(s.flagTimer); if (s.el) s.el.classList.remove('locked', 'early', 'down', 'nope'); }
+  }
+
+  // The count, on the counter in the hub: one cell per digit, sized for where the count is headed.
+  function setCount(s) {
+    const el = $('count');
+    el.innerHTML = cellsOf(s);
+    const ref = s.length >= state.minStr.length ? s : state.minStr;
+    if (ref.length === state.lastLen) return;
+    state.lastLen = ref.length;
+    const g = geo(), c = cellEm(ref);
+    el.classList.toggle('long', c.long);
+    el.style.fontSize = Math.max(20, Math.floor(Math.min(118, g.W * 0.27, (g.y1 - g.y0 - g.pad) * 0.3, Math.min(560, g.x1 - g.x0 - 40) / c.em))) + 'px';
+  }
+  // The question is as big as the hub allows once the counter and the keys have their room.
+  function fitHub() {
+    if (!state.own || cur !== 'round') return;
+    const g = geo(), q = $('qText'), col = q.parentElement, room = g.y1 - g.y0 - 16 - g.pad;
+    const z = parseFloat(getComputedStyle(root).getPropertyValue('--z-ask')) || 1;
+    let size = Math.round(Math.max(22, Math.min(58, g.W * 0.1, room * 0.12)) * z);
+    q.style.fontSize = size + 'px';
+    while (col.scrollHeight > room + 1 && size > 15) { size--; q.style.fontSize = size + 'px'; }
+  }
+
   // ───────────── game flow ─────────────
+  function play() { if (ownBuzzers) openSeats(); else newGame(); }
   function newGame() {
+    state.own = ownBuzzers && seats.length > 0;
     state.questions = pickQuestions();
     state.total = state.questions.length;
     state.seen = [];
-    state.round = 0; state.players = []; state.pool = shuffle(EMOJI); state.tooEarly = 0; state.unclaimed = 0; state.dead = 0; state.bullseyes = 0;
+    state.round = 0; state.pool = shuffle(EMOJI); state.tooEarly = 0; state.unclaimed = 0; state.dead = 0; state.bullseyes = 0;
+    state.players = state.own ? seats.map(s => ({ e: s.e, score: 0 })) : [];   // a buzzer each: everyone is on the board from the start
     sound.unlock();
     renderScores();
     startRound();
@@ -1168,19 +1497,24 @@ textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}
     state.round++;
     setQuestion();
     show('round', roundPair());
+    if (state.own) layoutOwn();
     if (autoStart) startCount();
+    fitHub();
   }
   // Put this round's question up with the button back at rest.
   function setQuestion() {
     stopCount();
     state.current = state.questions[state.round - 1];
+    state.winner = -1;
     plainNum = /^(what|which|in what|in which) year\b/i.test(state.current[0]);
-    $('qText').textContent = state.current[0];
+    $('qText').textContent = state.current[0]; $('qText').style.fontSize = '';
     const num = $('num');
     num.classList.add('is-label'); num.style.fontSize = ''; num.textContent = 'Start';
     $('giveUp').hidden = true; disarmGiveUp();
     $('early').classList.remove('show');
     $('well').classList.remove('early'); $('bigBtn').classList.remove('down');
+    $('screen-round').classList.toggle('own', state.own);
+    if (state.own) { clearLocks(); $('counter').hidden = true; $('startBtn').hidden = autoStart; }
     state.phase = 'ready'; state.lastLen = 0;
     $('seenBtn').hidden = !spare().length;
   }
@@ -1198,6 +1532,7 @@ textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}
     state.questions[state.round - 1] = pool[Math.floor(Math.random() * pool.length)];
     sound.unlock(); setQuestion();
     if (autoStart) startCount();
+    fitHub();
   }
 
   function startCount() {
@@ -1210,9 +1545,11 @@ textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}
     state.lockUntil = state.t0 + START_LOCK_MS;
     state.running = true; state.phase = 'counting';
     $('num').classList.remove('is-label');
+    if (state.own) { $('counter').hidden = false; $('startBtn').hidden = true; }
     setNum('0');
     $('giveUp').hidden = false;
     sound.click();
+    fitHub();
     state.raf = requestAnimationFrame(loop);
   }
 
@@ -1225,6 +1562,7 @@ textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}
       setNum(fmt(d));
       if (state.rate <= TICK_RATE_MAX) sound.tick();
     }
+    if (state.own) tickLocks(ts);
     if (v >= state.current[1] * DEAD_MULT && (ts - state.t0) / 1000 >= DEAD_MIN_SECS) { deadRound(); return; }
     state.raf = requestAnimationFrame(loop);
   }
@@ -1330,7 +1668,9 @@ textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}
   })();
 
   function discOrigin(el) {
-    const r = $('bigBtn').getBoundingClientRect();
+    let r = $('bigBtn').getBoundingClientRect();
+    const w = state.own ? seats[state.winner] : null;                // a buzzer each: the lamp grows from the buzzer that got it
+    if (w) { const st = $('stage').getBoundingClientRect(); r = { width: 2, height: 2, left: st.left + w.x - 1, top: st.top + w.y - 1 }; }
     const x = r.width ? r.left + r.width / 2 : null, y = r.width ? r.top + r.height / 2 : null;
     origin(el, x, y);
     return [x == null ? innerWidth / 2 : x, y == null ? innerHeight / 2 : y];
@@ -1349,6 +1689,7 @@ textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}
     $('celeEyebrow').textContent = `Round ${state.round} of ${state.total}`;
     const headline = bull ? 'Bullseye!' : WIN_LINES[Math.floor(Math.random() * WIN_LINES.length)];
     $('celeTitle').textContent = headline;
+    $('celeWho').hidden = !state.own; $('celeWho').textContent = state.own ? state.players[state.winner].e : '';
     const shown = bull ? num(state.current[1]) : fmt(state.displayed);   // a bullseye shows the real answer, a plain win the number you hit
     $('celeUnit').textContent = state.current[2] || '';
     $('celeChip').hidden = !bull;
@@ -1357,8 +1698,8 @@ textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}
     const [x, y] = discOrigin(el);
     state.phase = 'cele';
     el.hidden = false;
-    fitWord($('celeTitle'), headline, bull ? Math.max(70, Math.min(vmin() * 0.27, 230)) : Math.max(60, Math.min(vmin() * 0.22, 190)), Math.min(innerWidth - 40, 600));
-    fitReadout($('celeNum'), shown, Math.min(110, innerWidth * 0.22), Math.min(innerWidth - 48, 560));
+    fitWord($('celeTitle'), headline, bull ? Math.max(70, Math.min(vmin() * 0.27, innerHeight * 0.22, 230)) : Math.max(60, Math.min(vmin() * 0.22, innerHeight * 0.2, 190)), Math.min(innerWidth - 40, 600));
+    fitReadout($('celeNum'), shown, Math.min(110, innerWidth * 0.22, innerHeight * 0.17), Math.min(innerWidth - 48, 560));
     dots.start(bull ? 2 : 1, pair, x, y);
     state.celeSkipAt = performance.now() + 650;                     // a tap after this skips ahead (slams right after the win don't)
     clearTimeout(state.celeTimer);
@@ -1385,21 +1726,28 @@ textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}
     $('resVerdict').hidden = won || why !== 'dead';
     $('resVerdict').textContent = `The count ran to ${fmt(state.displayed)} before anyone tapped. Nobody scores.`;
     $('resNote').textContent = note || ''; $('resNote').hidden = !note;
-    const who = $('who'); who.textContent = ''; who.hidden = false;
+    const who = $('who'); who.textContent = ''; who.hidden = false; who.classList.toggle('own', state.own);
     $('plate').hidden = true; $('nextBtn').hidden = true;
-    if (won && state.players.length === 0) {
+    // a face with its score. After a win with one shared button they are the keys that take the points; otherwise just the scoreboard
+    const tile = (p, i, fixed) => {
+      const b = document.createElement('button'); b.className = 'pbtn'; b.type = 'button'; b.disabled = fixed;
+      const e = document.createElement('span'); e.className = 'e'; e.textContent = p.e;
+      const n = document.createElement('b'); n.textContent = p.score;
+      b.append(e, n); b.setAttribute('aria-label', 'Player ' + p.e + ', ' + p.score);
+      if (!fixed) b.addEventListener('click', () => award(i));
+      who.appendChild(b); return b;
+    };
+    if (state.own) {
+      const w = won ? state.players[state.winner] : null;             // a buzzer each: the game knows who got it, and pays them here
+      if (w) w.score += state.pts;
+      $('whoLabel').textContent = w ? (state.pts === 2 ? 'Bullseye. Two points.' : 'One point.') : 'Scores';
+      state.players.forEach((p, i) => tile(p, i, true).classList.toggle('won', p === w));
+      $('nextBtn').hidden = false;
+    } else if (won && state.players.length === 0) {
       handAvatar('First point', 'Whoever got that, this is you.');      // nobody has a face yet, so the winner gets one here
     } else {
-      // every face with its score; after a win they are the buttons that take the points
       $('whoLabel').textContent = won ? (state.pts === 2 ? 'Who got it? Two points.' : 'Who got it?') : (state.players.length ? 'Scores' : 'No points yet');
-      state.players.forEach((p, i) => {
-        const b = document.createElement('button'); b.className = 'pbtn'; b.type = 'button'; b.disabled = !won;
-        const e = document.createElement('span'); e.className = 'e'; e.textContent = p.e;
-        const n = document.createElement('b'); n.textContent = p.score;
-        b.append(e, n); b.setAttribute('aria-label', 'Player ' + p.e + ', ' + p.score);
-        b.addEventListener('click', () => award(i));
-        who.appendChild(b);
-      });
+      state.players.forEach((p, i) => tile(p, i, !won));
       who.hidden = !who.children.length && !won;
       if (won) {
         const nb = document.createElement('button'); nb.className = 'pill ghost'; nb.type = 'button'; nb.textContent = 'Someone new';
@@ -1445,9 +1793,10 @@ textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}
     const ps = state.players.slice().sort((x, y) => y.score - x.score);
     const top = ps.length ? ps[0].score : 0;
     const winners = ps.filter(p => p.score === top);
-    $('endEyebrow').textContent = !ps.length ? 'Game over' : winners.length === 1 ? 'Winner' : 'Tie game';
-    $('endHero').textContent = ps.length ? winners.map(p => p.e).join(' ') : '🫥';
-    $('endLine').textContent = !ps.length ? 'Nobody scored. Tough deck.' : winners.length === 1 ? `Wins with ${top} point${top === 1 ? '' : 's'}.` : `Tied at ${top}.`;
+    const none = !ps.length || top === 0;                             // with a buzzer each everyone is on the board from the start, possibly on nothing
+    $('endEyebrow').textContent = none ? 'Game over' : winners.length === 1 ? 'Winner' : 'Tie game';
+    $('endHero').textContent = none ? '🫥' : winners.map(p => p.e).join(' ');
+    $('endLine').textContent = none ? 'Nobody scored. Tough deck.' : winners.length === 1 ? `Wins with ${top} point${top === 1 ? '' : 's'}.` : `Tied at ${top}.`;
     const rank = $('rank'); rank.textContent = '';
     for (const p of ps) {
       const row = document.createElement('div'); row.className = 'rowb';
@@ -1455,7 +1804,7 @@ textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}
       const pts = document.createElement('span'); pts.className = 'total'; pts.textContent = p.score;
       row.append(e, document.createElement('span'), pts); rank.appendChild(row);
     }
-    rank.hidden = ps.length < 2;
+    rank.hidden = ps.length < 2 || none;
     const parts = [`${state.bullseyes} bullseye${state.bullseyes === 1 ? '' : 's'}`, `${state.tooEarly} too-early tap${state.tooEarly === 1 ? '' : 's'}`];
     const dead = state.dead + state.unclaimed;
     if (dead) parts.push(`${dead} dead round${dead === 1 ? '' : 's'}`);
@@ -1475,6 +1824,10 @@ textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}
     on('startAuto', autoStart); on('startTap', !autoStart);
     on('unitImperial', units === 'imperial'); on('unitMetric', units === 'metric');
     on('sndOn', sound.on); on('sndOff', !sound.on);
+    on('buzzShared', !ownBuzzers); on('buzzOwn', ownBuzzers);
+    $('rule2b').textContent = ownBuzzers ? 'Hit your buzzer at the answer, or just past it.' : 'Tap at the answer, or just past it.';
+    $('rule4').textContent = ownBuzzers ? 'Your buzzer locks for five seconds while the count runs on. Then you are back in.' : 'The button says so and keeps counting. Try again.';
+    $('rule6').textContent = ownBuzzers ? 'Most points after ten rounds takes it.' : 'Winners get an emoji. Most points after ten rounds takes it.';
     $('rule1b').textContent = autoStart ? 'Read fast.' : 'Read, then start.';
     $('rule1').textContent = autoStart ? 'A question comes up and the number starts climbing right away.'
                                        : 'Everyone reads the question. One tap on Start and the number starts climbing.';
@@ -1484,6 +1837,7 @@ textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}
   }
   function setUnits(u) { units = u; store.set('notyet.units', u); paintSettings(); }
   function setAuto(v) { autoStart = !!v; store.set('notyet.autostart', autoStart); paintSettings(); }
+  function setBuzzers(own) { ownBuzzers = !!own; store.set('notyet.buzzers', ownBuzzers ? 'own' : 'shared'); paintSettings(); }
   function openDeck() { $('deckText').value = serializeDeck(deck); $('editStatus').textContent = ''; openSheet('deck'); }
   function saveDeck() {
     const { deck: d, bad } = parseDeck($('deckText').value);
@@ -1515,6 +1869,7 @@ textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}
     if (state.pausedPhase === 'counting') {
       state.t0 += gap;                                                         // the count picks up exactly where it stopped
       state.lockUntil = Math.max(state.lockUntil + gap, performance.now() + 300);
+      for (const s of seats) if (s.lockUntil) s.lockUntil += gap;
       state.running = true; state.raf = requestAnimationFrame(loop);
     }
     state.paused = false;
@@ -1552,8 +1907,26 @@ textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}
     big.addEventListener('touchstart', () => {}, { passive: true });
     document.addEventListener('touchstart', () => {}, { passive: true });   // lets :active show on iOS, so every key goes down when you press it
 
-    $('playBtn').addEventListener('click', newGame);
-    $('againBtn').addEventListener('click', newGame);
+    $('playBtn').addEventListener('click', play);
+    $('againBtn').addEventListener('click', () => { if (ownBuzzers && !seats.length) openSeats(); else newGame(); });
+    // a buzzer each: fingers land on the panel itself. Before the game they plant buzzers; in a round the nearest buzzer under a finger is pressed
+    const stage = $('stage');
+    stage.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (state.paused || anySheet() || e.target.closest('button, .overlay, .takeover')) return;
+      const r = stage.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+      if (state.phase === 'seats') plant(x, y);
+      else if (state.own && state.phase === 'counting') { const s = seatAt(x, y, lastD / 2 + 22); if (s) press(s, e.pointerId); }
+    });
+    stage.addEventListener('contextmenu', (e) => { if (cur === 'seats' || (cur === 'round' && state.own)) e.preventDefault(); });   // a finger held on a buzzer is not a long press
+    document.addEventListener('pointerup', (e) => release(e.pointerId));
+    document.addEventListener('pointercancel', (e) => release(e.pointerId));
+    $('seatsGo').addEventListener('click', newGame);
+    $('seatsClear').addEventListener('click', clearSeats);
+    $('backBtn').addEventListener('click', goHome);
+    $('startBtn').addEventListener('click', () => { if (state.phase === 'ready') { sound.unlock(); startCount(); } });
+    $('buzzShared').addEventListener('click', () => setBuzzers(false));
+    $('buzzOwn').addEventListener('click', () => setBuzzers(true));
     $('homeBtn').addEventListener('click', goHome);
     $('helpBtn').addEventListener('click', () => { paintSettings(); openSheet('rules'); });
     for (const id of Object.keys(FACES)) {                               // one row per typeface, each set in its own face
@@ -1585,9 +1958,10 @@ textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') { const s = anySheet(); if (s) closeSheet(s); else if (state.paused) resumeGame(); else pauseGame(); return; }
       if (state.paused || anySheet()) return;
+      if (state.own && state.phase === 'counting' && e.key >= '1' && e.key <= '9') { const s = seats[+e.key - 1]; if (s) buzz(s); return; }   // at a keyboard, 1 to 9 are the buzzers
       if (e.key !== ' ' && e.key !== 'Enter') return;
       if (state.phase === 'cele') { e.preventDefault(); if (performance.now() >= state.celeSkipAt) endCelebration(); return; }
-      if (state.phase === 'counting' && document.activeElement !== big) { e.preventDefault(); onBigTap(); }
+      if (state.phase === 'counting' && !state.own && document.activeElement !== big) { e.preventDefault(); onBigTap(); }
     });
     window.addEventListener('resize', refit);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit).catch(() => {});
@@ -1596,12 +1970,16 @@ textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}
   // ───────────── boot (survives live republishes) ─────────────
   function snapshot() {
     return { v: 1, phase: state.phase, round: state.round, total: state.total, questions: state.questions, players: state.players,
-             pool: state.pool, tooEarly: state.tooEarly, unclaimed: state.unclaimed, dead: state.dead, bullseyes: state.bullseyes };
+             pool: state.pool, tooEarly: state.tooEarly, unclaimed: state.unclaimed, dead: state.dead, bullseyes: state.bullseyes,
+             own: state.own, seats: seats.map(s => ({ fx: s.fx, fy: s.fy, e: s.e })) };
   }
   function boot(data) {
     wire(); applyFace(store.get('notyet.face', DEFAULT_FACE), false); paintSettings();
     const d = data || {};
+    if (Array.isArray(d.seats)) for (const s of d.seats) if (s && s.e) seats.push({ fx: +s.fx || 0.5, fy: +s.fy || 0.9, x: 0, y: 0, e: s.e, el: null, lockUntil: 0, shown: 0, flagTimer: 0 });
+    if (d.v === 1 && d.phase === 'seats' && ownBuzzers) { openSeats(); return; }
     if (d.v === 1 && Array.isArray(d.questions) && d.questions.length && d.round > 0) {
+      state.own = !!d.own && seats.length > 0 && seats.length === (d.players || []).length;
       Object.assign(state, { total: d.total || d.questions.length, questions: d.questions, players: d.players || [], pool: d.pool && d.pool.length ? d.pool : shuffle(EMOJI),
                              tooEarly: d.tooEarly || 0, unclaimed: d.unclaimed || 0, dead: d.dead || 0, bullseyes: d.bullseyes || 0 });
       renderScores();
