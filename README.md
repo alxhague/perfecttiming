@@ -9,7 +9,7 @@ A counting-up quiz game prototype. A number climbs from zero; tap the big button
 
 ## A buzzer each
 
-Settings → Buzzers → **A buzzer each** swaps the one big button for a red buzzer per player. Before the game, everyone puts a finger down where they sit to plant their own; touching a buzzer again takes it away. Buzzers are as big as the screen allows: two on a side of a phone are large, and a third makes them all smaller so it can fit. Six fit on a phone, more on a tablet. In a round the game knows who buzzed, so points go straight on the scoreboard, and a buzz that comes too early locks only that buzzer. The lockout is five seconds unless Settings → Lockout says otherwise, anywhere from three to ten.
+Settings → Buzzers → **A buzzer each** swaps the one big button for a red buzzer per player. Before the game, everyone puts a finger down where they sit to plant their own; touching a buzzer again takes it away. Buzzers are as big as the screen allows: two on a side of a phone are large, and a third makes them all smaller so it can fit. Six fit on a phone, more on a tablet. In a round the game knows who buzzed, so points go straight on the scoreboard, and a buzz that comes too early locks only that buzzer: its cap goes dark, and the red sweeps back round it as it cools down. The lockout is five seconds unless Settings → Lockout says otherwise, anywhere from three to ten.
 
 ## Running it
 

@@ -160,16 +160,19 @@ p{margin:0}
   box-shadow:0 var(--lift) 0 var(--red-edge),0 calc(var(--lift) + 4px) 8px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.26);
   transition:transform .06s ease,box-shadow .06s ease,background .12s,width .3s var(--ease),height .3s var(--ease)}
 .spot.down .cap,.spot.locked .cap{transform:translateY(-1px);box-shadow:0 1px 0 var(--red-edge),0 3px 5px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.18)}
-.spot.locked .cap{background:var(--red-dim)}
-/* the label on a cap: its owner's emoji, turned to face them, or the seconds left while the buzzer is locked */
+/* the label on a cap: its owner's emoji, turned to face them */
 .spot .lab{width:64%;height:64%;border-radius:50%;background:var(--cream);color:var(--ink);display:grid;place-items:center;box-shadow:inset 0 2px 0 rgba(0,0,0,.14);transition:background .12s}
 .spot .lab>*{grid-area:1/1;transform:rotate(var(--ang,0deg))}
 .spot .e{font-size:calc(var(--D)*.34);line-height:1;transition:font-size .3s var(--ease)}
-.spot .n{display:none;font-family:var(--f-num);font-weight:var(--w-num);font-stretch:var(--s-num);font-size:calc(var(--D)*.4);line-height:1}
-.spot .n.two{font-size:calc(var(--D)*.31)}
+/* locked out: the cap stays down and goes dark, and its red comes back in a sweep round the label, clockwise from its owner's twelve o'clock,
+   with a bright edge leading it like a clock hand. The script winds --cool from 0 to 1. Back to full, the buzzer pops up and is in play again */
+.spot.locked .cap{background:
+  conic-gradient(from calc(var(--ang,0deg) + var(--cool,0)*1turn - 2.5deg),rgba(255,246,225,.75) 0 2.5deg,transparent 0),
+  conic-gradient(from var(--ang,0deg),var(--red) calc(var(--cool,0)*1turn - .3deg),#7a150e calc(var(--cool,0)*1turn + .3deg))}
 .spot.locked .lab{background:#cfc5b0}
-.spot.locked .e{display:none}
-.spot.locked .n{display:block}
+.spot.locked .e{opacity:.6;filter:grayscale(1)}
+.spot.ready .cap{animation:ready .5s var(--ease)}
+@keyframes ready{0%{filter:brightness(1.55)}100%{filter:brightness(1)}}
 .spot .aim{position:absolute;inset:0;transform:rotate(var(--ang,0deg))}
 .spot .flag{position:absolute;left:50%;bottom:calc(100% - 4px);transform:translateX(-50%) rotate(-3deg) scale(.5);opacity:0;transition:transform .25s var(--spring),opacity .1s}
 .spot.early .flag{transform:translateX(-50%) rotate(-3deg) scale(1);opacity:1}
@@ -1395,9 +1398,9 @@ textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}
   }
   function seatEl(s) {
     const el = document.createElement('div'); el.className = 'spot fresh';
-    el.innerHTML = '<div class="cap"><div class="lab"><span class="e"></span><b class="n"></b></div></div><div class="aim"><div class="tape red flag">Too early</div></div>';
+    el.innerHTML = '<div class="cap"><div class="lab"><span class="e"></span></div></div><div class="aim"><div class="tape red flag">Too early</div></div>';
     el.querySelector('.e').textContent = s.e;
-    el.addEventListener('animationend', (e) => { if (e.animationName === 'land') el.classList.remove('fresh'); if (e.animationName === 'shake') el.classList.remove('nope'); });
+    el.addEventListener('animationend', (e) => { if (e.animationName === 'land') el.classList.remove('fresh'); if (e.animationName === 'shake') el.classList.remove('nope'); if (e.animationName === 'ready') el.classList.remove('ready'); });
     return el;
   }
   // Size the buzzers and the hub for this screen and for however many buzzers there are, and put each buzzer on the
@@ -1450,7 +1453,7 @@ textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}
     if (seats.length < EMOJI.length) {
       if (!seatPool.length) seatPool = shuffle(EMOJI);
       const used = seats.map(s => s.e);
-      seats.push({ fx: x / G.W, fy: y / G.H, x, y, e: seatPool.find(e => !used.includes(e)), el: null, lockUntil: 0, shown: 0, flagTimer: 0 });
+      seats.push({ fx: x / G.W, fy: y / G.H, x, y, e: seatPool.find(e => !used.includes(e)), el: null, lockUntil: 0, lockFor: 0, flagTimer: 0 });
       ok = layoutOwn(true);                                                          // the others shuffle up, or all of them get smaller, to let this one in
       if (!ok) seats.pop();
     }
@@ -1482,25 +1485,25 @@ textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}
   }
   function lockOut(s, now) {
     state.tooEarly++;
-    s.lockUntil = now + lockSecs * 1000; s.shown = 0;
+    s.lockFor = lockSecs * 1000; s.lockUntil = now + s.lockFor;
     sound.buzz(); vibrate(60);
-    s.el.classList.add('locked', 'early');
+    s.el.classList.remove('ready'); s.el.classList.add('locked', 'early');
     clearTimeout(s.flagTimer); s.flagTimer = setTimeout(() => { if (s.el) s.el.classList.remove('early'); }, 1100);
     tickLocks(now);
   }
-  // Runs with the count: each locked buzzer shows the seconds it has left, and comes back up when they run out.
+  // Runs with the count. A locked buzzer cools down: its cap goes dark and the red comes back round it like a clock
+  // hand (--cool goes from 0 to 1, and the stylesheet draws it). Back to full, the buzzer comes up and is in play again.
   function tickLocks(now) {
     for (const s of seats) {
       if (!s.lockUntil) continue;
       const left = s.lockUntil - now;
-      if (left <= 0) { s.lockUntil = 0; s.shown = 0; s.el.classList.remove('locked', 'early', 'nope'); sound.click(); continue; }
-      const n = Math.ceil(left / 1000);
-      if (n !== s.shown) { s.shown = n; const el = s.el.querySelector('.n'); el.textContent = n; el.classList.toggle('two', n > 9); }
+      if (left <= 0) { s.lockUntil = 0; s.el.classList.remove('locked', 'early', 'nope'); s.el.classList.add('ready'); s.el.style.removeProperty('--cool'); sound.click(); continue; }
+      s.el.style.setProperty('--cool', Math.max(0, 1 - left / s.lockFor).toFixed(3));
     }
   }
   function clearLocks() {
     held.clear();
-    for (const s of seats) { s.lockUntil = 0; s.shown = 0; clearTimeout(s.flagTimer); if (s.el) s.el.classList.remove('locked', 'early', 'down', 'nope'); }
+    for (const s of seats) { s.lockUntil = 0; clearTimeout(s.flagTimer); if (s.el) { s.el.classList.remove('locked', 'early', 'down', 'nope', 'ready'); s.el.style.removeProperty('--cool'); } }
   }
 
   // The count, on the counter in the hub: one cell per digit, sized for where the count is headed.
@@ -2038,7 +2041,7 @@ textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}
   function boot(data) {
     wire(); applyFace(store.get('notyet.face', DEFAULT_FACE), false); paintSettings();
     const d = data || {};
-    if (Array.isArray(d.seats)) for (const s of d.seats) if (s && s.e) seats.push({ fx: +s.fx || 0.5, fy: +s.fy || 0.9, x: 0, y: 0, e: s.e, el: null, lockUntil: 0, shown: 0, flagTimer: 0 });
+    if (Array.isArray(d.seats)) for (const s of d.seats) if (s && s.e) seats.push({ fx: +s.fx || 0.5, fy: +s.fy || 0.9, x: 0, y: 0, e: s.e, el: null, lockUntil: 0, lockFor: 0, flagTimer: 0 });
     if (d.v === 1 && d.phase === 'seats' && ownBuzzers) { openSeats(); return; }
     if (d.v === 1 && Array.isArray(d.questions) && d.questions.length && d.round > 0) {
       state.own = !!d.own && seats.length > 0 && seats.length === (d.players || []).length;
