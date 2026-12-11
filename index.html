@@ -562,8 +562,9 @@ textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}
   const BULLSEYE_SECS = 1.5;    // tap within this many seconds of the exact number for double points
   const DEAD_MULT = 2;          // the round dies when the count reaches this multiple of the answer...
   const DEAD_MIN_SECS = 10;     // ...but never before the clock has run this long, so fast rounds stay winnable
-  const SMALL_MAX = 30;         // deck tiers for the per-game draw: ≤30 / 31–9,999 / 10,000+
-  const PICK = { small: 3, medium: 4, big: 3 };
+  const SMALL_MAX = 30;         // deck tiers for the per-game draw: ≤30 / 31–999 / 1,000+
+  const BIG_MIN = 1000;
+  const PICK = { small: 3, medium: 6, big: 1 };   // nine numbers people have a feel for, and one big one
   const TICK_RATE_MAX = 12;     // tick sound per step only while steps are this slow or slower
   const START_LOCK_MS = 500;    // ignore taps right after the count starts (double-tap guard)
   const EARLY_LOCK_MS = 250;
@@ -616,13 +617,11 @@ textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}
     ['How many letters are in pneumonoultramicroscopicsilicovolcanoconiosis?', 45, 'letters', '45. It\'s a lung disease, and the word was coined mostly to be long.'],
     ['How many years did the Hundred Years\' War last?', 116, 'years', '116, from 1337 to 1453. Nobody wanted to rename it.'],
     ['How many years ago were the pyramids of Giza built?', 4500, 'years ago', 'About 4,500. Cleopatra lived closer to the Moon landing than to the pyramids.'],
-    ['How many stone blocks are in the Great Pyramid of Giza?', 2300000, 'blocks', 'About 2.3 million, averaging over two tons each.'],
     { m: ['How many meters tall is Mount Everest?', 8849, 'meters', '8,849 per the 2020 survey. It grows about 4 mm a year.'],
       i: ['How many feet tall is Mount Everest?', 29032, 'feet', '29,032 per the 2020 survey. It grows about a sixth of an inch a year.'] },
     ['How many steps are there to the top of the Eiffel Tower?', 1665, 'steps', '1,665. The public can climb 674 of them, up to the second floor.'],
     ['How many languages are spoken in the world?', 7000, 'languages', 'Roughly 7,000, and about 40% of them are endangered.'],
     ['How many seconds are in a day?', 86400, 'seconds', '86,400. You\'ve used a few of them on this.'],
-    ['How many islands does Japan have?', 14125, 'islands', '14,125. A 2023 recount found 7,000 the old count had missed.'],
     ['How many emoji are in the Unicode standard?', 3972, 'emoji', '3,972 as of Emoji 18.0. This game needed 24.'],
     ['How many ratings does the Wavelength app have on the App Store?', 64000, 'ratings', 'About 64,000, averaging 4.9 stars.'],
     ['How many minutes are in a week?', 10080, 'minutes', '10,080. Monikers takes about 45 of them.'],
@@ -633,7 +632,6 @@ textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}
       i: ['How fast does light travel, in miles per second?', 186282, 'miles/s', '186,282. Around the equator seven and a half times a second.'] },
     ['How many copies of Wavelength have been sold?', 2000000, 'copies', 'Two million and counting.'],
     ['How many years ago did the dinosaurs go extinct?', 66000000, 'years ago', '66 million. The asteroid hit what is now the Yucatán.'],
-    ['How many seconds are in a year?', 31536000, 'seconds', '31,536,000. Add 86,400 in a leap year.'],
     { m: ['How many kilometers is it from Earth to the Sun?', 149600000, 'km', '149,600,000: one astronomical unit.'],
       i: ['How many miles is it from Earth to the Sun?', 92956000, 'miles', '92,956,000: one astronomical unit.'] },
 
@@ -678,17 +676,9 @@ textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}
     ['How many ships sailed to Troy?', 1186, 'ships', '1,186, if you add up Homer\'s Catalogue of Ships. "A thousand" was Marlowe rounding down.'],
     ['How many backers did the Monikers Kickstarter have?', 3527, 'backers', '3,527 backers and $162,440, in 2014. The Wavelength campaign had 8,674.'],
     ['How many words are in the US Constitution?', 4543, 'words', '4,543, signatures included. The amendments add another 3,000.'],
-    ['How many yellow cabs are there in New York City?', 13587, 'cabs', '13,587 medallions, a number fixed by law. There are far more Ubers.'],
-    ['How many performances did The Phantom of the Opera run on Broadway?', 13981, 'performances', '13,981, from 1988 to 2023. Nothing else is close.'],
-    ['How many lines are in the Iliad?', 15693, 'lines', '15,693 lines of dactylic hexameter, and it covers about seven weeks of a ten-year war.'],
     ['How many dollars come in a Monopoly box?', 20580, 'dollars', '$20,580 in the current US edition. It was $15,140 until 2008.'],
-    ['How many LEDs are on the Times Square New Year\'s ball?', 32256, 'LEDs', '32,256 LEDs behind 2,688 Waterford crystal panels. It weighs almost six tons.'],
     ['How many people could the Colosseum hold?', 50000, 'people', 'About 50,000. Some estimates go to 80,000. It emptied in minutes through 80 exits.'],
     ['How many people live in Brooklyn?', 2736074, 'people', '2,736,074 at the 2020 census. On its own it would be the fourth-largest city in America.'],
-    ['How many rats live in New York City?', 3000000, 'rats', 'About 3 million, per a 2023 estimate. The one-rat-per-person thing was never true.'],
-    ['How many hot dogs do Americans eat on the Fourth of July?', 150000000, 'hot dogs', '150 million, by the hot dog council\'s count. Laid end to end, they\'d reach from DC to LA five times.'],
-    ['How many cups of coffee do Americans drink in a day?', 400000000, 'cups', 'About 400 million, a little over one per person, including the babies.'],
-    ['How many people have ever been born?', 117000000000, 'people', 'About 117 billion, per the Population Reference Bureau. Roughly 7% of them are alive right now.'],
 
     // ── round three: timing, records, and things that sound made up ──
     ['How many paintings did Van Gogh sell in his lifetime?', 1, 'painting', 'One. The Red Vineyard, in 1890, for 400 francs. He made about 860 others.'],
@@ -768,14 +758,6 @@ textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}
     ['How many windows does the Empire State Building have?', 6514, 'windows', '6,514. They are cleaned in a cycle that never ends.'],
     ['How many Greeks fought at Thermopylae?', 7000, 'soldiers', 'About 7,000, not 300. The 300 Spartans were the ones who stayed for the last day.'],
     ['How many words was William Henry Harrison\'s inaugural address?', 8445, 'words', '8,445, the longest ever, delivered in the cold without a coat. He was dead in 31 days.'],
-    ['How many pieces are in the biggest LEGO set?', 11695, 'pieces', '11,695: the World Map, a mosaic. The Titanic is 9,090.'],
-    ['How many years ago did humans start brewing beer?', 13000, 'years ago', 'About 13,000, in a cave near Haifa. That may be before bread, which raises a question about why we started farming.'],
-    ['How many backers did Exploding Kittens have on Kickstarter?', 219382, 'backers', '219,382, in 2015, still the most of any project in Kickstarter history. Wavelength had 8,674.'],
-    ['How many people lived in ancient Rome at its peak?', 1000000, 'people', 'About a million, around AD 100. No city got that big again until London in 1800.'],
-    ['How many words long is Proust\'s In Search of Lost Time?', 1267000, 'words', 'About 1.27 million, the longest novel there is. All seven Harry Potters together come to 1.08 million.'],
-    ['How many men alive today descend from Genghis Khan?', 16000000, 'men', 'About 16 million, one in every 200 men on Earth, according to a 2003 study of Y chromosomes.'],
-    ['How many objects are in the Smithsonian\'s collections?', 157000000, 'objects', 'About 157 million. Less than 1% is on display at any time.'],
-    ['How many people watched the Moon landing live?', 600000000, 'people', 'About 600 million, a fifth of everyone alive. NASA later taped over the original recordings.'],
 
     // ── round four: pop culture, brands, the internet, and other nonsense ──
     ['How many different flavors are in a box of Froot Loops?', 1, 'flavor', 'One. They\'re all the same flavor. The colors are a lie you\'ve been living with since childhood.'],
@@ -834,18 +816,8 @@ textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}
     { m: ['How many kilograms did the heaviest pumpkin ever weigh?', 1247, 'kg', '1,247 kg, grown in Minnesota in 2023. About the weight of a small car, and far less useful.'],
       i: ['How many pounds did the heaviest pumpkin ever weigh?', 2749, 'pounds', '2,749 pounds, grown in Minnesota in 2023. About the weight of a small car, and far less useful.'] },
     ['How many bitcoins did the first real-world Bitcoin purchase cost?', 10000, 'bitcoins', '10,000 bitcoins for two Papa John\'s pizzas, May 2010. Try not to think about what that\'s worth now. He says he doesn\'t.'],
-    ['How many balloons did Pixar animate lifting the house in Up?', 10297, 'balloons', '10,297 in the liftoff shot. Real-world estimate for lifting a real house: about 23 million.'],
     ['How many leagues under the sea?', 20000, 'leagues', 'Twenty thousand. It\'s how far they travel, not how deep they go. The ocean is about three leagues deep at most.'],
-    ['How many words are in the musical Hamilton?', 20520, 'words', '20,520 words in two and a half hours. At that pace, a normal musical would run about six hours.'],
-    ['How many drink combinations does Starbucks say are possible?', 87000, 'combinations', '87,000, by their own count from 2008. It\'s more now. Most of them are a mistake.'],
-    ['How many calories are in a human body?', 125000, 'calories', 'About 125,000, according to a 2017 paper on prehistoric cannibalism. The author\'s conclusion was that it wasn\'t worth the effort.'],
-    ['How many Pet Rocks were sold in 1975?', 1500000, 'Pet Rocks', 'About 1.5 million, at $3.95 each, in about six months. It came with a manual and a bed of straw. The inventor became a millionaire. The rock did nothing.'],
-    ['How many Scoville units is Pepper X, the hottest pepper in the world?', 2693000, 'Scoville units', '2,693,000. A jalapeño is about 5,000. The man who bred it ate one on camera and lay on the floor for an hour.'],
     ['How many languages can C-3PO speak?', 6000000, 'forms of communication', 'Over six million forms of communication. Still can\'t get a door open in a hurry.'],
-    ['How many downloads did Flappy Bird have when its creator pulled it?', 50000000, 'downloads', 'About 50 million, making $50,000 a day from ads. He deleted it because he said it was too addictive. Phones with it installed sold for thousands.'],
-    ['How many likes does the Instagram egg have?', 60000000, 'likes', 'About 60 million. In 2019 a stock photo of an egg beat Kylie Jenner for the most-liked post ever. The egg later cracked, for mental health awareness.'],
-    ['How many hot dog combos does Costco sell in a year?', 200000000, 'hot dogs', 'About 200 million, at $1.50, the same price as 1985. The co-founder once told the CEO he\'d kill him if he raised it.'],
-    ['How many copies has Minecraft sold?', 300000000, 'copies', '300 million and counting, the best-selling game ever. Microsoft paid $2.5 billion for it in 2014, which turned out to be a bargain.'],
     { m: ['How tall was Napoleon, in centimeters?', 168, 'cm', 'About 168 cm, slightly above average for a Frenchman of his day. His autopsy said 5 foot 2, but in French inches, which were bigger. The British ran with it, and he was usually standing next to his Imperial Guard, who were all enormous.'],
       i: ['How tall was Napoleon, in inches?', 66, 'inches', 'About 5 foot 6, slightly above average for a Frenchman of his day. His autopsy said 5 foot 2, but in French inches, which were bigger. The British ran with it, and he was usually standing next to his Imperial Guard, who were all enormous.'] },
     // ── movie runtimes ──
@@ -900,7 +872,6 @@ textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}
     ['How many people do you need in a room for a 50/50 chance that one of them shares YOUR birthday?', 253, 'people', 'Eleven times as many as for any two people to match, because now every pairing has to include you.'],
     ['How many riffle shuffles does it take to properly mix a deck of cards?', 7, 'shuffles', 'Seven, proved by the mathematician Persi Diaconis. Fewer and the old order still shows through.'],
     ['How many times do you have to roll two dice for a better-than-even chance of double sixes?', 25, 'rolls', 'A French gambler bet on 24 and kept losing. He asked Pascal why, and probability theory was born.'],
-    ['A royal flush: your odds of being dealt one are 1 in how many?', 649740, 'hands', 'There are only four of them among 2,598,960 possible five-card hands.'],
     ['How many million to one are the odds against winning the Powerball jackpot?', 292, 'million', '1 in 292,201,338. Buy a ticket every draw and you would expect to win about once every 1.9 million years.'],
     ['You have 100 people to interview in turn and must hire or reject each on the spot. How many should you reject before you start hiring?', 37, 'people', 'Turn down the first 37, then take the next one who beats them all. It finds the single best candidate 37 percent of the time, and nothing does better.'],
     ['How many heads in a row before the odds of the streak pass a million to one?', 20, 'heads', 'Twenty in a row is 1 in 1,048,576.'],
@@ -925,7 +896,58 @@ textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}
     ['How many seconds are Oscar winners given for their acceptance speech?', 45, 'seconds', 'Forty-five seconds, then the orchestra starts.'],
     ['What is the highest possible break in snooker?', 147, 'points', 'Fifteen reds, each followed by the black, then all six colors.'],
     ['What year did the Berlin Wall come down?', 1989, '', 'November 9, 1989.'],
-    ['What year was the first text message sent?', 1992, '', 'December 3, 1992. It said "Merry Christmas".']
+    ['What year was the first text message sent?', 1992, '', 'December 3, 1992. It said "Merry Christmas".'],
+    // ── human scale: ages, bodies, and things you could pace out ──
+    ['How old do you have to be to be President of the United States?', 35, 'years old', 'Thirty-five, a natural-born citizen, and fourteen years a resident. That is the whole job listing.'],
+    ['How old was Juliet?', 13, 'years old', 'Not quite fourteen, her father says. Romeo\'s age never comes up.'],
+    ['How old was Betty White when she died?', 99, 'years old', 'Seventeen days short of her hundredth birthday.'],
+    ['How old was the oldest person to reach the top of Mount Everest?', 80, 'years old', 'Yuichiro Miura of Japan, in 2013. It was the third time he had set the record.'],
+    ['How old was Bilbo Baggins at his farewell birthday party?', 111, 'years old', 'Eleventy-one. Frodo turned 33 the same day.'],
+    ['How old was John F. Kennedy when he was elected president?', 43, 'years old', 'The youngest ever elected. Teddy Roosevelt took over at 42, but nobody had voted for that.'],
+    ['How old was Queen Elizabeth II when she died?', 96, 'years old', 'After 70 years on the throne and fifteen prime ministers.'],
+    ['How old was the oldest person ever to win an Olympic medal?', 72, 'years old', 'Oscar Swahn of Sweden, silver in shooting at the 1920 Games.'],
+    ['How old was Pelé when he won his first World Cup?', 17, 'years old', 'He scored twice in the 1958 final, then passed out on the pitch.'],
+    ['How many years did Nelson Mandela spend in prison?', 27, 'years', 'Eighteen of them on Robben Island.'],
+    { m: ['How tall was the tallest man who ever lived, in centimeters?', 272, 'centimeters', 'Robert Wadlow of Alton, Illinois. He was still growing when he died at 22.'],
+      i: ['How tall was the tallest man who ever lived, in inches?', 107, 'inches', 'Robert Wadlow of Alton, Illinois: 8 foot 11. He was still growing when he died at 22.'] },
+    ['According to Jerry Maguire, how many pounds does the human head weigh?', 8, 'pounds', 'The kid was a little light. A grown-up head is closer to 11.'],
+    ['How many weeks does a pregnancy last?', 40, 'weeks', 'Counted from the last period, about two weeks before anything has happened.'],
+    ['How many bones are in a human hand?', 27, 'bones', 'Hands and feet together hold more than half the bones in the body.'],
+    ['How many friends can one person keep up with, according to Dunbar\'s number?', 150, 'people', 'The anthropologist Robin Dunbar worked it out from the size of primate brains. Close friends: about five.'],
+    ['How many people signed the Declaration of Independence?', 56, 'signers', 'John Hancock went first and biggest.'],
+    { m: ['How tall is the Statue of Liberty from the ground to the tip of the torch, in meters?', 93, 'meters', 'She is about half of that. The rest is pedestal.'],
+      i: ['How tall is the Statue of Liberty from the ground to the tip of the torch, in feet?', 305, 'feet', 'She is about half of that. The rest is pedestal.'] },
+    { m: ['How many centimeters wide is a king-size bed?', 193, 'centimeters', 'An American king. A California king is narrower and longer.'],
+      i: ['How many inches wide is a king-size bed?', 76, 'inches', 'A California king is narrower and longer.'] },
+    ['How many feet apart are the bases on a baseball diamond?', 90, 'feet', 'Unchanged since the 1850s, and plays at first are still close.'],
+    { m: ['How many meters below sea level is the lowest point in Death Valley?', 86, 'meters', 'Badwater Basin, the lowest point in North America. The highest point in the lower 48 states is about 135 km away.'],
+      i: ['How many feet below sea level is the lowest point in Death Valley?', 282, 'feet', 'Badwater Basin, the lowest point in North America. The highest point in the lower 48 states is about 85 miles away.'] },
+    ['A marathon is 26 miles and how many yards?', 385, 'yards', 'Blame the 1908 London Olympics, which wanted the start at Windsor Castle and the finish in front of the royal box.'],
+    ['How many feet are in a mile?', 5280, 'feet', 'Eight furlongs of 660 feet, fixed by Parliament under Elizabeth I.'],
+    ['How many minutes did the Titanic take to sink after hitting the iceberg?', 160, 'minutes', 'Two hours and forty minutes, from 11:40 at night to 2:20 in the morning.'],
+    ['How many days did it take to build the Empire State Building?', 410, 'days', 'At its fastest the frame went up four and a half floors a week.'],
+    ['Roger Bannister ran the first four-minute mile. How many seconds did it actually take him?', 239, 'seconds', '3:59.4, in 1954. His record lasted 46 days.'],
+    ['How many days did Phileas Fogg have to get around the world?', 80, 'days', 'He thought he was a day late. He had gained one going east.'],
+    ['How many years did Rip Van Winkle sleep?', 20, 'years', 'Long enough to miss the American Revolution.'],
+    ['How many minutes of music fit on the first compact discs?', 74, 'minutes', 'Long enough, the story goes, for Beethoven\'s Ninth.'],
+    ['Four score and seven years ago. How many years is that?', 87, 'years', 'A score is twenty. Lincoln was counting back to 1776.'],
+    ['How many herbs and spices are in KFC\'s secret recipe?', 11, 'herbs and spices', 'Eleven. The handwritten original is kept in a vault in Louisville.'],
+    ['How many varieties does Heinz put on its label?', 57, 'varieties', 'The company already sold more than 60 things when Henry Heinz picked the number. He just liked the look of 57.'],
+    ['How many flavors did Baskin-Robbins promise?', 31, 'flavors', 'One for every day of the month.'],
+    ['How many calories are in a Big Mac?', 580, 'calories', '580, by McDonald\'s own count. The fries are extra.'],
+    ['How many 12-ounce beers are in a keg?', 165, 'beers', 'A standard American half barrel holds 15.5 gallons.'],
+    ['What is the highest score you can make with three darts?', 180, 'points', 'Three treble twenties, and a man in the corner shouting the number.'],
+    ['How many points is the bullseye on a dartboard worth?', 50, 'points', 'Less than a treble twenty, which scores 60. Here it pays double.'],
+    ['What is a perfect score in bowling?', 300, 'points', 'Twelve strikes in a row.'],
+    ['How many points are there to play on a Go board?', 361, 'points', 'A 19 by 19 grid, and you play on the crossings, not in the squares.'],
+    ['How many stitches are on a baseball?', 108, 'stitches', '108 double stitches, every one sewn by hand.'],
+    ['How many points is the Golden Snitch worth?', 150, 'points', 'And catching it ends the match, which makes the rest of Quidditch hard to explain.'],
+    ['How many trombones led the big parade?', 76, 'trombones', 'With a hundred and ten cornets close at hand.'],
+    ['How many problems does Jay-Z have?', 99, 'problems', 'From The Black Album, 2003. The list is not itemized.'],
+    ['How many ways are there to leave your lover, according to Paul Simon?', 50, 'ways', 'He gets through five of them.'],
+    ['At what temperature does paper catch fire, according to Ray Bradbury?', 451, '°F', 'Real paper is less exact about it. The title stuck anyway.'],
+    { m: ['At what temperature does water boil, in Celsius?', 100, '°C', 'At sea level. In Denver it boils at about 94.'],
+      i: ['At what temperature does water boil, in Fahrenheit?', 212, '°F', 'At sea level. In Denver it boils at about 202.'] }
   ];
 
   const EMOJI = ['🦊','🐸','🐙','🦄','🐢','🦩','🐝','🦕','🍄','🌵','🎃','👻','🤖','👽','🐧','🦔','🥑','🍕','🌈','🦋','🐳','🦀','🍩','🚀'];
@@ -1035,8 +1057,8 @@ textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}
   function pickQuestions() {
     const all = deck.map(variant);
     const small = shuffle(all.filter(d => d[1] <= SMALL_MAX));
-    const medium = shuffle(all.filter(d => d[1] > SMALL_MAX && d[1] < 10000));
-    const big = shuffle(all.filter(d => d[1] >= 10000));
+    const medium = shuffle(all.filter(d => d[1] > SMALL_MAX && d[1] < BIG_MIN));
+    const big = shuffle(all.filter(d => d[1] >= BIG_MIN));
     let chosen = [...small.slice(0, PICK.small), ...medium.slice(0, PICK.medium), ...big.slice(0, PICK.big)];
     if (chosen.length < ROUNDS) {
       const rest = shuffle(all.filter(d => !chosen.includes(d)));
@@ -1124,7 +1146,7 @@ textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 
   function deckCounts() {
     const all = deck.map(variant);
-    const small = all.filter(d => d[1] <= SMALL_MAX).length, big = all.filter(d => d[1] >= 10000).length;
+    const small = all.filter(d => d[1] <= SMALL_MAX).length, big = all.filter(d => d[1] >= BIG_MIN).length;
     return { total: deck.length, small, medium: deck.length - small - big, big, both: deck.filter(e => e.i !== e.m).length };
   }
 
@@ -1576,7 +1598,7 @@ textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}
     $('seenBtn').hidden = !spare().length;
   }
   // "Seen it": swap this round's question for a fresh one of the same size and start the round over. Nobody scores, nothing counts.
-  const tierOf = (d) => d[1] <= SMALL_MAX ? 0 : d[1] < 10000 ? 1 : 2;
+  const tierOf = (d) => d[1] <= SMALL_MAX ? 0 : d[1] < BIG_MIN ? 1 : 2;
   function spare() {
     const used = new Set(state.questions.map(q => q[0]));
     return deck.map(variant).filter(d => !used.has(d[0]) && !state.seen.includes(d[0]));
