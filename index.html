@@ -21,7 +21,7 @@
    it, keys are caps with an edge, and anything the machine has to tell you is punched onto black label tape. A result
    comes out as a paper slip with the answer on a counter. A win lights the table green, a bullseye is a red-and-cream
    target, too late is solid red. Sheets you read are paper. The typeface is a setting while we try a few. So is a buzzer
-   each: small red caps planted wherever people sit, around a counter in the middle of the panel. */
+   each: red caps planted wherever people sit, as big as the room allows, around a counter in the middle of the panel. */
 :root{
   --red:#e1261c; --red-edge:#9b130c; --red-dim:#8c1912;   /* the button: always red */
   --cream:#fbf3e1;                    /* the legend on the button, the letters on label tape */
@@ -146,11 +146,11 @@ p{margin:0}
 .under{flex:0 0 auto;min-height:42px}
 @keyframes shake{10%,90%{transform:translate(-2px,1px)}20%,80%{transform:translate(4px,-2px)}30%,50%,70%{transform:translate(-7px,3px)}40%,60%{transform:translate(7px,-3px)}}
 
-/* ---------- a buzzer each: small red caps planted wherever people sit, around a hub that holds the question and a counter ---------- */
+/* ---------- a buzzer each: red caps planted wherever people sit, as big as the room allows, around a hub that holds the question and a counter ---------- */
 #spots{position:absolute;inset:0;z-index:3;pointer-events:none;--D:112px}
-#probe{position:absolute;left:0;top:0;visibility:hidden;pointer-events:none;margin:0 env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px)}   /* never seen: measures the round tape and the phone's side insets */
+#probe{position:absolute;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;margin:0 env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px)}   /* never seen: its margins tell the script the phone's side insets */
 .spot{--c:calc(var(--D)*.075);--lift:calc(var(--D)*.055);position:absolute;width:var(--D);height:var(--D);margin:calc(var(--D)/-2) 0 0 calc(var(--D)/-2);border-radius:50%;
-  background:var(--collar);display:grid;place-items:center;transition:left .3s var(--ease),top .3s var(--ease);
+  background:var(--collar);display:grid;place-items:center;transition:left .3s var(--ease),top .3s var(--ease),width .3s var(--ease),height .3s var(--ease),margin .3s var(--ease);
   box-shadow:inset 0 2px 0 rgba(0,0,0,.5),0 2px 0 rgba(255,255,255,.18),0 8px 14px -7px rgba(0,0,0,.45)}
 .spot.fresh{animation:land .4s var(--spring) both}
 .spot.nope{animation:shake .4s linear}
@@ -158,14 +158,15 @@ p{margin:0}
 .spot .cap{width:calc(var(--D) - 2*var(--c));height:calc(var(--D) - 2*var(--c));border-radius:50%;background:var(--red);display:grid;place-items:center;
   transform:translateY(calc(var(--lift)*-1));
   box-shadow:0 var(--lift) 0 var(--red-edge),0 calc(var(--lift) + 4px) 8px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.26);
-  transition:transform .06s ease,box-shadow .06s ease,background .12s}
+  transition:transform .06s ease,box-shadow .06s ease,background .12s,width .3s var(--ease),height .3s var(--ease)}
 .spot.down .cap,.spot.locked .cap{transform:translateY(-1px);box-shadow:0 1px 0 var(--red-edge),0 3px 5px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.18)}
 .spot.locked .cap{background:var(--red-dim)}
 /* the label on a cap: its owner's emoji, turned to face them, or the seconds left while the buzzer is locked */
 .spot .lab{width:64%;height:64%;border-radius:50%;background:var(--cream);color:var(--ink);display:grid;place-items:center;box-shadow:inset 0 2px 0 rgba(0,0,0,.14);transition:background .12s}
 .spot .lab>*{grid-area:1/1;transform:rotate(var(--ang,0deg))}
-.spot .e{font-size:calc(var(--D)*.34);line-height:1}
+.spot .e{font-size:calc(var(--D)*.34);line-height:1;transition:font-size .3s var(--ease)}
 .spot .n{display:none;font-family:var(--f-num);font-weight:var(--w-num);font-stretch:var(--s-num);font-size:calc(var(--D)*.4);line-height:1}
+.spot .n.two{font-size:calc(var(--D)*.31)}
 .spot.locked .lab{background:#cfc5b0}
 .spot.locked .e{display:none}
 .spot.locked .n{display:block}
@@ -176,19 +177,21 @@ p{margin:0}
 #screen-seats,#screen-round.own{padding:0;overflow:hidden;touch-action:none}
 #screen-seats>.col,#screen-round.own>.col.fill{position:absolute;left:var(--hub-x,50%);top:var(--hub-y,24%);width:var(--hub-w,calc(100% - 40px));height:var(--hub-h,52%);margin:0;transform:translateX(-50%);
   display:flex;flex-direction:column;flex:none;align-items:center;justify-content:center;text-align:center;gap:14px}
-#screen-seats>.col{gap:18px}
-@media (max-height:350px){#screen-seats>.col{gap:10px}}
+#screen-seats>.col{top:var(--frame-y,24%);height:var(--frame-h,52%);gap:18px}
+#screen-seats.tight>.col{gap:10px}
+#screen-seats.tight .more{display:none}
 #hubframe{position:absolute;left:var(--hub-x,50%);top:var(--frame-y,24%);width:calc(var(--band-w,100%) - 16px);height:var(--frame-h,52%);transform:translateX(-50%);border-radius:24px;pointer-events:none;
+  transition:top .3s var(--ease),height .3s var(--ease),width .3s var(--ease);
   box-shadow:inset 0 0 0 2px rgba(128,128,128,.3);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--fg) 20%,transparent)}
 #hubframe.nope{animation:nope .45s var(--ease)}
 @keyframes nope{0%{box-shadow:inset 0 0 0 3px var(--red)}25%{transform:translateX(calc(-50% - 6px))}60%{transform:translateX(calc(-50% + 5px))}100%{transform:translateX(-50%)}}
 #screen-round.own .arena,#screen-round.own .scores,#screen-round:not(.own) .counter,#screen-round:not(.own) #startBtn{display:none}
 #screen-round.own .under{justify-content:center}
-/* a phone on its side: buzzers have the short edges to themselves, so the round tape and the keys move in onto the hub while a buzzer screen is up */
-#corner{transition:left .3s var(--ease)}
-#ctrl{transition:right .3s var(--ease)}
-#stage.hubbed.side #corner{left:calc(var(--hub-l,0px) + 18px)}
-#stage.hubbed.side #ctrl{right:calc(var(--hub-r,0px) + 18px)}
+/* buzzers have the edges of the panel to themselves, so the round tape and the keys move in onto the hub's top corners while a buzzer screen is up */
+#corner{transition:left .3s var(--ease),top .3s var(--ease)}
+#ctrl{transition:right .3s var(--ease),top .3s var(--ease)}
+#stage.hubbed #corner{left:calc(var(--hub-l,0px) + 18px);top:calc(var(--hub-t,0px) + 24px)}
+#stage.hubbed #ctrl{right:calc(var(--hub-r,0px) + 18px);top:calc(var(--hub-t,0px) + 16px)}
 .counter{display:flex;justify-content:center;max-width:100%}
 
 /* ---------- the review: the machine prints a slip. The answer on a counter, then where you tapped, then the note ---------- */
@@ -302,6 +305,17 @@ p{margin:0}
 /* each choice has a lamp: lit red when it's the one in force */
 .opt::after{content:"";grid-column:2;grid-row:1/span 2;width:22px;height:22px;border-radius:50%;background:rgba(128,128,128,.3);background:color-mix(in srgb,var(--fg) 16%,transparent);box-shadow:inset 0 2px 0 rgba(0,0,0,.22)}
 .opt.on::after{background:var(--red);box-shadow:inset 0 2px 0 rgba(255,255,255,.4),0 0 0 4px rgba(225,38,28,.22)}
+/* a setting that is a number: a counter with a key either side */
+.dial{display:grid;grid-template-columns:1fr auto;column-gap:14px;align-items:center;padding:14px 0;transition:opacity .15s;
+  border-top:1px solid rgba(128,128,128,.4);border-top:1px solid color-mix(in srgb,currentColor 28%,transparent);
+  border-bottom:1px solid rgba(128,128,128,.4);border-bottom:1px solid color-mix(in srgb,currentColor 28%,transparent)}
+.dial>.t{grid-column:1;font-family:var(--f-ask);font-weight:var(--w-ask);font-stretch:var(--s-ask);font-size:calc(20px*var(--z-ask));line-height:1.2}
+.dial>.d{grid-column:1;font-size:calc(13.5px*var(--z-text));line-height:1.5;opacity:.76;margin-top:4px}
+.dial>.step{grid-column:2;grid-row:1/span 2;display:flex;align-items:center;gap:10px}
+.dial .val{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:66px}
+.dial .readout{font-size:36px}
+.dial .cbtn:disabled{opacity:.28;cursor:default;transform:none;box-shadow:0 4px 0 var(--side)}
+.dial.off{opacity:.42}
 
 .steps{margin:0;padding:0;list-style:none;counter-reset:s;display:flex;flex-direction:column}
 .steps li{counter-increment:s;display:grid;grid-template-columns:34px 1fr;align-items:baseline;padding:12px 0;
@@ -347,7 +361,7 @@ textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}
   </div>
 
   <div id="spots" hidden></div>
-  <div class="tape" id="probe" aria-hidden="true">Round 10/10</div>
+  <div id="probe" aria-hidden="true"></div>
 
   <!-- TITLE -->
   <section class="screen" id="screen-start">
@@ -363,7 +377,7 @@ textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}
     <div class="col">
       <div class="tape" id="seatsTape">Buzzers</div>
       <div class="title2">Put a finger down where you sit.</div>
-      <p class="line dim" style="max-width:30ch">Everyone gets a buzzer of their own. Touch yours again to take it away.</p>
+      <p class="line dim" style="max-width:30ch"><span class="more">Everyone gets a buzzer of their own. </span>Touch yours again to take it away.</p>
       <div class="row"><button class="pill" id="seatsGo" type="button" hidden>Start</button><button class="pill ghost" id="seatsClear" type="button" hidden>Clear</button></div>
     </div>
   </section>
@@ -462,7 +476,16 @@ textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}
         <div class="eyebrow">Buzzers</div>
         <div class="opts">
           <button class="opt" id="buzzShared" type="button"><span class="t">One big button</span><span class="d">Everyone goes for the same button. After a win, tap who got it.</span></button>
-          <button class="opt" id="buzzOwn" type="button"><span class="t">A buzzer each</span><span class="d">Before the game, everyone puts a finger down to make their own. Buzz too early and yours locks for 5 seconds.</span></button>
+          <button class="opt" id="buzzOwn" type="button"><span class="t">A buzzer each</span><span class="d">Before the game, everyone puts a finger down to make their own. Buzz too early and yours locks for <span id="lockSay">5</span> seconds.</span></button>
+          <div class="dial" id="lockDial">
+            <span class="t">Lockout</span>
+            <span class="d" id="lockNote">How long an early buzz locks your buzzer.</span>
+            <span class="step">
+              <button class="cbtn" id="lockLess" type="button" aria-label="Lock for one second less"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"/></svg></button>
+              <span class="val"><output class="readout" id="lockVal">5</output><span class="eyebrow">Seconds</span></span>
+              <button class="cbtn" id="lockMore" type="button" aria-label="Lock for one second more"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12M12 6v12"/></svg></button>
+            </span>
+          </div>
         </div>
       </div>
       <div class="group">
@@ -543,7 +566,8 @@ textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}
   const EARLY_LOCK_MS = 250;
   const EARLY_SHOW_MS = 700;
   const LATE_SHOW_MS = 1200;    // how long "Too late" holds the screen
-  const LOCKOUT_MS = 5000;      // a buzzer each: buzz too early and yours is locked for this long
+  const LOCKOUT_SECS = 5;       // a buzzer each: buzz too early and yours is locked for this many seconds...
+  const LOCKOUT_MIN = 3, LOCKOUT_MAX = 10;   // ...unless Settings says otherwise, between these
 
   // question | answer | unit | note. An entry with {m, i} has a metric and an imperial version.
   const DEFAULT_DECK = [
@@ -1252,53 +1276,58 @@ textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}
   }
 
   // ───────────── a buzzer each ─────────────
-  // A setting. Before the game everyone puts a finger down and gets a small red buzzer of their own, wherever they sit.
-  // The middle of the panel (the hub) stays clear for the question and a counter, and buzzers go around it. The game then
-  // knows who buzzed, so nobody has to say, and a buzz that comes too early locks that one buzzer for LOCKOUT_MS.
+  // A setting. Before the game everyone puts a finger down and gets a red buzzer of their own, wherever they sit.
+  // The middle of the panel (the hub) stays clear for the question and a counter. Buzzers go around it, as big as the
+  // room allows. The game then knows who buzzed, so nobody has to say, and a buzz that comes too early locks that one
+  // buzzer for a few seconds: LOCKOUT_SECS, unless Settings says otherwise.
   let ownBuzzers = store.get('notyet.buzzers', 'shared') === 'own';
-  const seats = [];                 // one per buzzer: where it sits (as a share of the screen, and in px), whose it is, and until when it is locked
+  let lockSecs = Math.max(LOCKOUT_MIN, Math.min(LOCKOUT_MAX, Math.round(+store.get('notyet.lockout', LOCKOUT_SECS)) || LOCKOUT_SECS));
+  const seats = [];                 // one per buzzer: where its owner's finger came down (as a share of the screen), where it sits now (px), whose it is, and until when it is locked
   let seatPool = [];
   const held = new Map();           // pointer id → the buzzer that finger is holding down
-  let lastD = 112;                  // a buzzer's diameter as last laid out, for telling which one a finger is on
+  let G = null;                     // the panel as last laid out: its size, where the hub is, and how big a buzzer is
+  let countShrink = 1;              // a long question borrows height from the counter, which is then drawn at this share of its usual size
 
-  // Where things go. A buzzer's centre has to stay clear of the hub, of the corner keys, of the screen's edges and of anything of the phone's own
-  // (a notch, a system bar) that comes in from the sides.
-  function geo() {
-    const st = $('stage'), W = st.clientWidth, H = st.clientHeight, pr = getComputedStyle($('probe'));
-    const L = parseFloat(pr.marginLeft) || 0, R = parseFloat(pr.marginRight) || 0, Wu = W - L - R;
-    const D = Math.round(Math.max(96, Math.min(128, Math.min(Wu, H) * 0.29)));      // a buzzer across, housing included
+  const BUZZ_MIN = 96, BUZZ_MAX = 200;       // a buzzer across, housing included: never smaller, never bigger
+  const HUB_MIN_H = 380, HUB_MIN_W = 380;    // what the hub is left with before buzzers have to give way to it
+  const HUB_MAX_H = 470, HUB_MAX_W = 600;    // and the most it has any use for
+
+  // The panel: its size, how far the phone's own furniture (a notch, a system bar) comes in from each side,
+  // which way the buzzers go, and the biggest they could be.
+  function panel() {
+    const st = $('stage'), pr = getComputedStyle($('probe'));
+    const W = st.clientWidth, H = st.clientHeight, L = parseFloat(pr.marginLeft) || 0, R = parseFloat(pr.marginRight) || 0, Wu = W - L - R;
+    const hubH = Math.min(HUB_MIN_H, H * 0.5), hubW = Math.min(HUB_MIN_W, Wu * 0.56);   // on a small screen the hub settles for about half of it
+    const side = H < hubH + 2 * (BUZZ_MIN + 20) && Wu > H;           // a phone on its side: no room for a strip of buzzers above the hub and one below, so they go left and right
+    const most = Math.min(BUZZ_MAX, Math.min(Wu, H) * 0.44, (side ? Wu - hubW : H - hubH) / 2 - 20);
+    return { W, H, L, R, Wu, side, most: Math.max(BUZZ_MIN, Math.floor(most)) };
+  }
+  // Where the hub goes when a buzzer is D across. Upright, buzzers get a strip above it and one below, and on a wide
+  // screen the sides too. The round tape and the keys sit on the hub's top corners, in the first `pad` of it.
+  function geoFor(P, D) {
     const strip = D + 20;
-    let top = 70 + D + 16, bot = strip, hubH = H - top - bot, side = false;         // a strip of buzzers above the hub (clear of the corner keys) and one below
-    if (hubH > 470) { top += (hubH - 470) / 2; bot += (hubH - 470) / 2; hubH = 470; }
-    let hubW = Wu;
-    if ((Wu - 600) / 2 >= strip) hubW = 600;                                         // a wide screen: the hub doesn't need it all, so the sides open up too
-    // a phone on its side: strips left and right instead. The hub is the full height, and the round tape and the keys come in from the corners to sit on it
-    if (hubH < 250 && (Wu - 2 * strip) * H > Wu * hubH) { side = true; top = 0; hubH = H; hubW = Math.min(600, Wu - 2 * strip); }
-    const x0 = L + (Wu - hubW) / 2;
-    return { W, H, D, L, R, side, x0, x1: x0 + hubW, y0: top, y1: top + hubH, pad: side ? 54 : 0, tape: $('probe').offsetWidth };
+    let w, h;
+    if (P.side) { w = Math.min(HUB_MAX_W, P.Wu - 2 * strip); h = P.H; }
+    else { w = (P.Wu - HUB_MAX_W) / 2 >= strip ? HUB_MAX_W : P.Wu; h = Math.min(HUB_MAX_H, P.H - 2 * strip); }
+    const x0 = P.L + (P.Wu - w) / 2, y0 = (P.H - h) / 2;
+    return { W: P.W, H: P.H, L: P.L, R: P.R, D, x0, x1: x0 + w, y0, y1: y0 + h, pad: 54 };
   }
-  // The boxes a buzzer's centre may not be in: the hub grown by a buzzer's radius, and the two top corners where the round tape and the keys sit.
-  function keepOuts(g) {
-    const r = g.D / 2, p = r + 6, k = r * 0.9, hub = [g.x0 - p, g.y0 - p, g.x1 + p, g.y1 + p];
-    if (g.side) return [hub];
-    return [hub, [-1e5, -1e5, Math.max(20, g.L) + g.tape + 6 + k, 66 + k], [g.W - Math.max(16, g.R) - 58 - k, -1e5, 1e5, 74 + k]];
-  }
+  // A buzzer's centre has to stay on the screen, clear of the phone's side furniture, and out of the hub.
   // The same rules as things to do to a point: is it in the clear, and if not, move it to the nearest place that is.
   function fence(g) {
-    const m = g.D / 2 + 8, boxes = keepOuts(g), cl = (v, a, b) => Math.max(a, Math.min(b, v));
-    const inBox = (b, x, y) => x > b[0] && x < b[2] && y > b[1] && y < b[3];
+    const r = g.D / 2, m = r + 8, p = r + 6, b = [g.x0 - p, g.y0 - p, g.x1 + p, g.y1 + p], cl = (v, a, z) => Math.max(a, Math.min(z, v));
+    const inHub = (x, y) => x > b[0] && x < b[2] && y > b[1] && y < b[3];
     const onScreen = (x, y) => x >= m + g.L && x <= g.W - m - g.R && y >= m && y <= g.H - m;
-    const pin = (p) => { p.x = cl(p.x, m + g.L, g.W - m - g.R); p.y = cl(p.y, m, g.H - m); };
+    const pin = (q) => { q.x = cl(q.x, m + g.L, g.W - m - g.R); q.y = cl(q.y, m, g.H - m); };
     return {
-      pin, free: (p) => onScreen(p.x, p.y) && !boxes.some(b => inBox(b, p.x, p.y)),
-      clear(p) {                                                                     // onto the screen, and out of a box by its nearest side. false if a box leaves it nowhere to go
-        pin(p);
-        for (const b of boxes) if (inBox(b, p.x, p.y)) {
-          const out = [[b[0], p.y], [b[2], p.y], [p.x, b[1]], [p.x, b[3]]].filter(o => onScreen(o[0], o[1]))
-            .sort((u, v) => Math.hypot(u[0] - p.x, u[1] - p.y) - Math.hypot(v[0] - p.x, v[1] - p.y))[0];
-          if (!out) return false;
-          p.x = out[0]; p.y = out[1];
-        }
+      pin, free: (q) => onScreen(q.x, q.y) && !inHub(q.x, q.y),
+      clear(q) {                                                                     // onto the screen, and out of the hub by its nearest side. false if that leaves it nowhere to go
+        pin(q);
+        if (!inHub(q.x, q.y)) return true;
+        const out = [[b[0], q.y], [b[2], q.y], [q.x, b[1]], [q.x, b[3]]].filter(o => onScreen(o[0], o[1]))
+          .sort((u, v) => Math.hypot(u[0] - q.x, u[1] - q.y) - Math.hypot(v[0] - q.x, v[1] - q.y))[0];
+        if (!out) return false;
+        q.x = out[0]; q.y = out[1];
         return true;
       }
     };
@@ -1342,6 +1371,23 @@ textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}
     }
     return pts;
   }
+  // A place for every buzzer at this size: each where its owner's finger came down or the nearest free spot to it,
+  // in the order they were planted, and all of them shuffling up if that doesn't work out.
+  function place(want, g) {
+    const at = [];
+    for (const w of want) { const p = settle(w.x, w.y, g, at); if (!p) return shuffleUp(want, g); at.push(p); }
+    return at;
+  }
+  // Buzzers are as big as the panel allows: the biggest size at which every one of them has a place. Two on a side of
+  // a phone can be big. A third makes them all smaller. null if they don't all fit even at the smallest.
+  function arrange(P) {
+    const want = seats.map(s => ({ x: s.fx * P.W, y: s.fy * P.H }));
+    for (let D = P.most; ; D = Math.max(BUZZ_MIN, D - 6)) {
+      const g = geoFor(P, D), at = place(want, g);
+      if (at) return { g, at };
+      if (D <= BUZZ_MIN) return null;
+    }
+  }
   function seatAt(x, y, reach) {
     let best = null, bd = reach * reach;
     for (const s of seats) { const d = (s.x - x) ** 2 + (s.y - y) ** 2; if (d < bd) { bd = d; best = s; } }
@@ -1354,43 +1400,42 @@ textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}
     el.addEventListener('animationend', (e) => { if (e.animationName === 'land') el.classList.remove('fresh'); if (e.animationName === 'shake') el.classList.remove('nope'); });
     return el;
   }
-  // Put every buzzer on the panel where it belongs, its label turned to face its own seat.
-  function placeSeats(g) {
-    const layer = $('spots');
+  // Size the buzzers and the hub for this screen and for however many buzzers there are, and put each buzzer on the
+  // panel with its label turned to face its own seat. With `strict`, does nothing and says false if they don't all fit.
+  function layoutOwn(strict) {
+    const P = panel(), cl = (v, a, b) => Math.max(a, Math.min(b, v));
+    let a = arrange(P);
+    if (!a) {
+      if (strict) return false;
+      // more buzzers than this panel holds, because it changed shape under them: they overlap, and still work
+      const g = geoFor(P, BUZZ_MIN), at = [];
+      for (const s of seats) { const x = s.fx * P.W, y = s.fy * P.H; at.push(settle(x, y, g, at) || { x: cl(x, g.D / 2, g.W - g.D / 2), y: cl(y, g.D / 2, g.H - g.D / 2) }); }
+      a = { g, at };
+    }
+    const g = G = a.g, st = $('stage').style, bw = g.x1 - g.x0, layer = $('spots');
+    st.setProperty('--hub-x', (g.x0 + g.x1) / 2 + 'px'); st.setProperty('--hub-w', Math.min(560, bw - 40) + 'px'); st.setProperty('--band-w', bw + 'px');
+    st.setProperty('--hub-y', (g.y0 + 8 + g.pad) + 'px'); st.setProperty('--hub-h', (g.y1 - g.y0 - 16 - g.pad) + 'px');
+    st.setProperty('--frame-y', (g.y0 + 6) + 'px'); st.setProperty('--frame-h', (g.y1 - g.y0 - 12) + 'px');
+    st.setProperty('--hub-l', g.x0 + 'px'); st.setProperty('--hub-r', (g.W - g.x1) + 'px'); st.setProperty('--hub-t', g.y0 + 'px');
+    $('screen-seats').classList.toggle('tight', g.y1 - g.y0 < 320);
     layer.style.setProperty('--D', g.D + 'px');
-    lastD = g.D;
-    for (const s of seats) {
+    seats.forEach((s, i) => {
+      s.x = a.at[i].x; s.y = a.at[i].y;
       if (!s.el) s.el = seatEl(s);
       if (s.el.parentNode !== layer) layer.appendChild(s.el);
       s.el.style.left = s.x + 'px'; s.el.style.top = s.y + 'px';
       s.el.style.setProperty('--ang', (Math.atan2(s.y - g.H / 2, s.x - g.W / 2) * 180 / Math.PI - 90).toFixed(1) + 'deg');
-    }
+    });
     for (const el of Array.from(layer.children)) if (!seats.some(s => s.el === el)) el.remove();
-  }
-  // Size the hub for this screen and put the buzzers around it. A buzzer keeps its place as a share of the screen,
-  // and if the screen has changed shape since it was planted they all find their feet again.
-  function layoutOwn() {
-    const g = geo(), stage = $('stage'), st = stage.style, bw = g.x1 - g.x0, cl = (v, a, b) => Math.max(a, Math.min(b, v));
-    st.setProperty('--hub-x', (g.x0 + g.x1) / 2 + 'px'); st.setProperty('--hub-w', Math.min(560, bw - 40) + 'px'); st.setProperty('--band-w', bw + 'px');
-    st.setProperty('--hub-y', (g.y0 + 8 + g.pad) + 'px'); st.setProperty('--hub-h', (g.y1 - g.y0 - 16 - g.pad) + 'px');
-    st.setProperty('--frame-y', (g.y0 + 6) + 'px'); st.setProperty('--frame-h', (g.y1 - g.y0 - 12) + 'px');
-    st.setProperty('--hub-l', g.x0 + 'px'); st.setProperty('--hub-r', (g.W - g.x1) + 'px');
-    stage.classList.toggle('side', g.side);
-    const want = seats.map(s => ({ x: s.fx * g.W, y: s.fy * g.H }));
-    let at = [];
-    for (const w of want) { const p = settle(w.x, w.y, g, at); if (!p) { at = null; break; } at.push(p); }
-    if (!at) at = shuffleUp(want, g);
-    if (!at) { at = []; for (const w of want) at.push(settle(w.x, w.y, g, at) || { x: cl(w.x, g.D / 2, g.W - g.D / 2), y: cl(w.y, g.D / 2, g.H - g.D / 2) }); }   // more buzzers than this screen holds: they overlap, and still work
-    seats.forEach((s, i) => { s.x = at[i].x; s.y = at[i].y; });
-    placeSeats(g);
+    return true;
   }
 
   // Before the game: a finger down anywhere plants a buzzer there; a finger on a buzzer takes it away again.
   function openSeats() {
     state.phase = 'seats'; state.round = 0; state.own = false;
     sound.unlock();
-    show('seats', HOME);
     layoutOwn(); clearLocks(); paintSeats();
+    show('seats', HOME);
   }
   function paintSeats() {
     const n = seats.length;
@@ -1398,25 +1443,25 @@ textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}
     $('seatsGo').hidden = !n; $('seatsClear').hidden = !n;
   }
   function plant(x, y) {
-    const g = geo(), on = seatAt(x, y, g.D / 2);
-    if (on) { seats.splice(seats.indexOf(on), 1); if (on.el) on.el.remove(); sound.tick(); paintSeats(); return; }
-    let p = null, all = null;
+    if (!G) layoutOwn();
+    const on = seatAt(x, y, G.D * 0.42);                                             // on a buzzer's cap, that is
+    if (on) { seats.splice(seats.indexOf(on), 1); layoutOwn(); sound.tick(); paintSeats(); return; }   // the ones left grow into the room, if there is any
+    let ok = false;
     if (seats.length < EMOJI.length) {
-      p = settle(x, y, g, seats);
-      if (!p && (all = shuffleUp(seats.concat({ x, y }), g))) p = all.pop();          // no room there as things stand: the others shuffle up, if they can
+      if (!seatPool.length) seatPool = shuffle(EMOJI);
+      const used = seats.map(s => s.e);
+      seats.push({ fx: x / G.W, fy: y / G.H, x, y, e: seatPool.find(e => !used.includes(e)), el: null, lockUntil: 0, shown: 0, flagTimer: 0 });
+      ok = layoutOwn(true);                                                          // the others shuffle up, or all of them get smaller, to let this one in
+      if (!ok) seats.pop();
     }
-    if (!p) {                                                                        // no room at all: the hub's outline says so
+    if (!ok) {                                                                       // no room at any size: the hub's outline says so
       const f = $('hubframe'); f.classList.remove('nope'); void f.offsetWidth; f.classList.add('nope');
       vibrate([30, 30, 30]); return;
     }
-    if (all) seats.forEach((s, i) => { s.x = all[i].x; s.y = all[i].y; s.fx = s.x / g.W; s.fy = s.y / g.H; });
-    if (!seatPool.length) seatPool = shuffle(EMOJI);
-    const used = seats.map(s => s.e);
-    seats.push({ fx: p.x / g.W, fy: p.y / g.H, x: p.x, y: p.y, e: seatPool.find(e => !used.includes(e)), el: null, lockUntil: 0, shown: 0, flagTimer: 0 });
-    placeSeats(g); paintSeats();
+    paintSeats();
     sound.click(); vibrate(12);
   }
-  function clearSeats() { seats.length = 0; placeSeats(geo()); paintSeats(); }
+  function clearSeats() { seats.length = 0; layoutOwn(); paintSeats(); }
 
   // In a round: the first buzzer pressed at or past the answer takes it. One pressed too early is locked out for a while, and only that one.
   function press(s, pid) {
@@ -1437,7 +1482,7 @@ textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}
   }
   function lockOut(s, now) {
     state.tooEarly++;
-    s.lockUntil = now + LOCKOUT_MS; s.shown = 0;
+    s.lockUntil = now + lockSecs * 1000; s.shown = 0;
     sound.buzz(); vibrate(60);
     s.el.classList.add('locked', 'early');
     clearTimeout(s.flagTimer); s.flagTimer = setTimeout(() => { if (s.el) s.el.classList.remove('early'); }, 1100);
@@ -1450,7 +1495,7 @@ textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}
       const left = s.lockUntil - now;
       if (left <= 0) { s.lockUntil = 0; s.shown = 0; s.el.classList.remove('locked', 'early', 'nope'); sound.click(); continue; }
       const n = Math.ceil(left / 1000);
-      if (n !== s.shown) { s.shown = n; s.el.querySelector('.n').textContent = n; }
+      if (n !== s.shown) { s.shown = n; const el = s.el.querySelector('.n'); el.textContent = n; el.classList.toggle('two', n > 9); }
     }
   }
   function clearLocks() {
@@ -1465,18 +1510,27 @@ textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}
     const ref = s.length >= state.minStr.length ? s : state.minStr;
     if (ref.length === state.lastLen) return;
     state.lastLen = ref.length;
-    const g = geo(), c = cellEm(ref);
+    if (!G) layoutOwn();
+    const g = G, c = cellEm(ref);
     el.classList.toggle('long', c.long);
-    el.style.fontSize = Math.max(20, Math.floor(Math.min(118, g.W * 0.27, (g.y1 - g.y0 - g.pad) * 0.3, Math.min(560, g.x1 - g.x0 - 40) / c.em))) + 'px';
+    el.style.fontSize = Math.max(20, Math.floor(Math.min(118, g.W * 0.27, (g.y1 - g.y0 - g.pad) * 0.27 * countShrink, Math.min(560, g.x1 - g.x0 - 40) / c.em))) + 'px';
   }
-  // The question is as big as the hub allows once the counter and the keys have their room.
+  // The question is as big as the hub allows once the counter and the keys have their room. A long one that would
+  // have to drop below a comfortable size takes some height from the counter first.
   function fitHub() {
     if (!state.own || cur !== 'round') return;
-    const g = geo(), q = $('qText'), col = q.parentElement, room = g.y1 - g.y0 - 16 - g.pad;
+    if (!G) layoutOwn();
+    const g = G, q = $('qText'), col = q.parentElement, room = g.y1 - g.y0 - 16 - g.pad;
     const z = parseFloat(getComputedStyle(root).getPropertyValue('--z-ask')) || 1;
-    let size = Math.round(Math.max(22, Math.min(58, g.W * 0.1, room * 0.12)) * z);
-    q.style.fontSize = size + 'px';
-    while (col.scrollHeight > room + 1 && size > 15) { size--; q.style.fontSize = size + 'px'; }
+    const counting = state.phase === 'counting', over = () => col.scrollHeight > room + 1;
+    const recount = (k) => { countShrink = k; if (counting) { state.lastLen = 0; setCount(fmt(state.displayed)); } };
+    let size = Math.round(Math.max(22, Math.min(58, g.W * 0.1, room * 0.14)) * z);
+    const comfy = Math.min(size, Math.round(27 * z));
+    const set = (px) => { size = px; q.style.fontSize = px + 'px'; };
+    recount(1); set(size);
+    while (over() && size > comfy) set(size - 1);
+    while (over() && counting && countShrink > 0.7) recount(countShrink - 0.05);
+    while (over() && size > 15) set(size - 1);
   }
 
   // ───────────── game flow ─────────────
@@ -1496,8 +1550,8 @@ textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}
   function startRound() {
     state.round++;
     setQuestion();
-    show('round', roundPair());
     if (state.own) layoutOwn();
+    show('round', roundPair());
     if (autoStart) startCount();
     fitHub();
   }
@@ -1825,8 +1879,13 @@ textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}
     on('unitImperial', units === 'imperial'); on('unitMetric', units === 'metric');
     on('sndOn', sound.on); on('sndOff', !sound.on);
     on('buzzShared', !ownBuzzers); on('buzzOwn', ownBuzzers);
+    // the lockout: a number on a counter. It only means anything with a buzzer each, so it dims without
+    $('lockVal').innerHTML = cellsOf(String(lockSecs)); $('lockVal').setAttribute('aria-label', lockSecs + ' seconds'); $('lockSay').textContent = lockSecs;
+    $('lockDial').classList.toggle('off', !ownBuzzers);
+    $('lockNote').textContent = ownBuzzers ? 'How long an early buzz locks your buzzer.' : 'Only with a buzzer each.';
+    $('lockLess').disabled = !ownBuzzers || lockSecs <= LOCKOUT_MIN; $('lockMore').disabled = !ownBuzzers || lockSecs >= LOCKOUT_MAX;
     $('rule2b').textContent = ownBuzzers ? 'Hit your buzzer at the answer, or just past it.' : 'Tap at the answer, or just past it.';
-    $('rule4').textContent = ownBuzzers ? 'Your buzzer locks for five seconds while the count runs on. Then you are back in.' : 'The button says so and keeps counting. Try again.';
+    $('rule4').textContent = ownBuzzers ? 'Your buzzer locks for ' + lockSecs + ' seconds while the count runs on. Then you are back in.' : 'The button says so and keeps counting. Try again.';
     $('rule6').textContent = ownBuzzers ? 'Most points after ten rounds takes it.' : 'Winners get an emoji. Most points after ten rounds takes it.';
     $('rule1b').textContent = autoStart ? 'Read fast.' : 'Read, then start.';
     $('rule1').textContent = autoStart ? 'A question comes up and the number starts climbing right away.'
@@ -1838,6 +1897,7 @@ textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}
   function setUnits(u) { units = u; store.set('notyet.units', u); paintSettings(); }
   function setAuto(v) { autoStart = !!v; store.set('notyet.autostart', autoStart); paintSettings(); }
   function setBuzzers(own) { ownBuzzers = !!own; store.set('notyet.buzzers', ownBuzzers ? 'own' : 'shared'); paintSettings(); }
+  function setLockout(n) { lockSecs = Math.max(LOCKOUT_MIN, Math.min(LOCKOUT_MAX, Math.round(n))); store.set('notyet.lockout', lockSecs); sound.tick(); paintSettings(); }
   function openDeck() { $('deckText').value = serializeDeck(deck); $('editStatus').textContent = ''; openSheet('deck'); }
   function saveDeck() {
     const { deck: d, bad } = parseDeck($('deckText').value);
@@ -1916,7 +1976,7 @@ textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}
       if (state.paused || anySheet() || e.target.closest('button, .overlay, .takeover')) return;
       const r = stage.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
       if (state.phase === 'seats') plant(x, y);
-      else if (state.own && state.phase === 'counting') { const s = seatAt(x, y, lastD / 2 + 22); if (s) press(s, e.pointerId); }
+      else if (state.own && state.phase === 'counting') { const s = seatAt(x, y, G.D / 2 + 26); if (s) press(s, e.pointerId); }
     });
     stage.addEventListener('contextmenu', (e) => { if (cur === 'seats' || (cur === 'round' && state.own)) e.preventDefault(); });   // a finger held on a buzzer is not a long press
     document.addEventListener('pointerup', (e) => release(e.pointerId));
@@ -1927,6 +1987,8 @@ textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}
     $('startBtn').addEventListener('click', () => { if (state.phase === 'ready') { sound.unlock(); startCount(); } });
     $('buzzShared').addEventListener('click', () => setBuzzers(false));
     $('buzzOwn').addEventListener('click', () => setBuzzers(true));
+    $('lockLess').addEventListener('click', () => setLockout(lockSecs - 1));
+    $('lockMore').addEventListener('click', () => setLockout(lockSecs + 1));
     $('homeBtn').addEventListener('click', goHome);
     $('helpBtn').addEventListener('click', () => { paintSettings(); openSheet('rules'); });
     for (const id of Object.keys(FACES)) {                               // one row per typeface, each set in its own face
